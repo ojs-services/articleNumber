@@ -16,7 +16,7 @@ msgid "plugins.generic.articleNumber.name"
 msgstr "Article Number Plugin"
 
 msgid "plugins.generic.articleNumber.description"
-msgstr "Manages a digital-first \"Article Number\" (elocation-id) as metadata separate from the page-range field — standards-compliant for Crossref, JATS/PMC and Google Scholar."
+msgstr "Adds a separate Article Number field for journals that use an article number instead of page numbers; it carries the number to the article page, to citations, and to Crossref and Google Scholar data."
 
 # Settings ---------------------------------------------------------------
 
@@ -33,13 +33,13 @@ msgid "plugins.generic.articleNumber.settings.showInDetails"
 msgstr "Show the Article Number in the article details block"
 
 msgid "plugins.generic.articleNumber.settings.showInDetails.description"
-msgstr "If your theme already displays the Article Number itself (e.g. Nivo, Atlas, Axis), turn this off so it is not shown twice. This only affects the plugin's own item on the article page — it never changes export, citation or the Google Scholar fix."
+msgstr "If your theme already displays the Article Number itself, turn this off so it is not shown twice. This only affects the plugin's own item on the article page. It never changes export, citation or the Google Scholar fix."
 
 msgid "plugins.generic.articleNumber.settings.showInToc"
 msgstr "Show the Article Number in the issue table of contents"
 
 msgid "plugins.generic.articleNumber.settings.showInToc.description"
-msgstr "Shows the Article Number in each article's entry on the issue contents page, where a page number would normally appear (useful for digital-first journals whose articles have no page range). Turn off if your theme renders it there itself, or if you prefer not to show it in the listing. Affects only the table-of-contents display."
+msgstr "Shows the Article Number in each article's entry on the issue contents page, where a page number would normally appear (useful for online-only journals whose articles have no page range). Turn off if your theme renders it there itself, or if you prefer not to show it in the listing. Affects only the table-of-contents display."
 
 # Editor metadata field --------------------------------------------------
 
@@ -47,27 +47,12 @@ msgid "plugins.generic.articleNumber.field.label"
 msgstr "Article Number"
 
 msgid "plugins.generic.articleNumber.field.description"
-msgstr "The digital-first locator for this article (elocation-id), e.g. e0231470 or P2.16. Use this <strong>instead of</strong> a page range — when an Article Number is set it becomes the authoritative coordinate, and you should leave the Pages field empty. Only use Pages for articles that have a genuine printed page range. If both are filled, Crossref, JATS and Google Scholar use the Article Number; DOAJ, PubMed and other exports use Pages."
+msgstr "Used instead of a page range (e.g. e2601). If there is a number, leave the Pages field empty."
 
 msgid "plugins.generic.articleNumber.citation.articleLabel"
 msgstr "Article"
 
 # Generator -----------------------------------------------------------
-
-msgid "plugins.generic.articleNumber.settings.generator.title"
-msgstr "Article Number Generator (optional)"
-
-msgid "plugins.generic.articleNumber.settings.generator.enabled"
-msgstr "Suggest a sequential Article Number for new, unpublished articles"
-
-msgid "plugins.generic.articleNumber.settings.generator.template"
-msgstr "Template"
-
-msgid "plugins.generic.articleNumber.settings.generator.template.description"
-msgstr "Pattern for the suggested number. Use {:04d} for a zero-padded counter (e.g. e{:04d} → e0001) or {n} for a plain counter. The suggestion is editable — it never constrains the field, and the counter runs per journal+issue. Default: e{:04d}."
-
-msgid "plugins.generic.articleNumber.generator.suggested"
-msgstr "Suggested next Article Number: <strong>{$number}</strong> — type it into the field above to use it."
 
 # Uniqueness --------------------------------------------------------
 
@@ -81,7 +66,7 @@ msgid "plugins.generic.articleNumber.settings.uniqueness.issue"
 msgstr "Unique within each issue only"
 
 msgid "plugins.generic.articleNumber.settings.uniqueness.description"
-msgstr "Choose whether an Article Number must be unique across the entire journal (the continuous-publishing model used by PLoS and similar journals — recommended) or only within each issue (for journals that restart numbering each issue). Saving a duplicate on an unpublished article is blocked; already-published articles are never affected."
+msgstr "Choose whether an Article Number must be unique across the entire journal (the continuous-publishing model used by PLoS and similar journals, recommended) or only within each issue (for journals that restart numbering each issue). Saving a duplicate on an unpublished article is blocked; already-published articles are never affected."
 
 msgid "plugins.generic.articleNumber.uniqueness.error"
 msgstr "This Article Number is already used by another article in this journal. Each article must have a unique Article Number."
@@ -95,10 +80,10 @@ msgid "plugins.generic.articleNumber.migrate.title"
 msgstr "Convert legacy page numbers into Article Numbers (this journal only)"
 
 msgid "plugins.generic.articleNumber.migrate.intro"
-msgstr "Some journals had to type article numbers (e.g. e0231470) into the \"Pages\" box because there used to be no separate field. This tool finds them and copies them to the right place — the Article Number field. It NEVER touches your \"Pages\" field (the value stays exactly as it is), it does not change the value (it copies the number as found), it affects only this journal, and you can undo it at any time. How it works: 1. \"Scan\" shows what would be converted, changing nothing. 2. Review the list. 3. \"Apply\" copies only the numbers you saw in the scan into the Article Number field. 4. \"Undo\" removes the numbers this tool copied (anything you entered by hand is kept)."
+msgstr "Some journals had to type article numbers (e.g. e0231470) into the \"Pages\" box because there used to be no separate field. This tool finds them and copies them to the right place, the Article Number field. It NEVER touches your \"Pages\" field (the value stays exactly as it is), it does not change the value (it copies the number as found), it affects only this journal, and you can undo it at any time. How it works: 1. \"Scan\" shows what would be converted, changing nothing. 2. Review the list. 3. \"Apply\" copies only the numbers you saw in the scan into the Article Number field. 4. \"Undo\" removes the numbers this tool copied (anything you entered by hand is kept). Plain numbers such as “7” are only copied after you tick them, and older articles that have no number at all can be numbered below."
 
 msgid "plugins.generic.articleNumber.migrate.enableFirst"
-msgstr "Have you previously stored article numbers in the Pages field? Enable the Article Number field for this journal above, click Save, then reopen this window — a section for converting those legacy page numbers into Article Numbers will appear here."
+msgstr "Have you previously stored article numbers in the Pages field? Enable the Article Number field for this journal above, click Save, then reopen this window. A section for converting those legacy page numbers into Article Numbers will appear here."
 
 msgid "plugins.generic.articleNumber.migrate.threshold.label"
 msgstr "Conversion limit for this screen (number of articles)"
@@ -140,22 +125,22 @@ msgid "plugins.generic.articleNumber.migrate.apply.confirm"
 msgstr "This will copy the number of %n% article(s) in this journal into the Article Number field. Your page numbers will NOT change, and this can be undone. Continue?"
 
 msgid "plugins.generic.articleNumber.migrate.apply.done"
-msgstr "Done — copied the number for %n% article(s). The Pages field was not changed."
+msgstr "Done: copied the number for %n% article(s). The Pages field was not changed."
 
 msgid "plugins.generic.articleNumber.migrate.apply.stale"
 msgstr "The data changed since your last scan, so nothing was copied. Please Scan again, review the list, then Apply."
 
 msgid "plugins.generic.articleNumber.migrate.apply.nothing"
-msgstr "Nothing to copy — no articles left to convert."
+msgstr "Nothing to copy: no articles left to convert."
 
 msgid "plugins.generic.articleNumber.migrate.apply.aborted"
-msgstr "Stopped: a page value changed unexpectedly during copying (#%id%). Nothing further was written — please review."
+msgstr "Stopped: a page value changed unexpectedly during copying (#%id%). Nothing further was written. Please review."
 
 msgid "plugins.generic.articleNumber.migrate.rollback.confirm"
 msgstr "This removes ONLY the Article Numbers this tool copied. Article Numbers you entered by hand are kept. Continue?"
 
 msgid "plugins.generic.articleNumber.migrate.rollback.done"
-msgstr "Undone — removed the copied number from %n% article(s)."
+msgstr "Undone: removed the copied number from %n% article(s)."
 
 msgid "plugins.generic.articleNumber.migrate.examples"
 msgstr "Examples:"
@@ -173,7 +158,7 @@ msgid "plugins.generic.articleNumber.migrate.error.disabled"
 msgstr "Enable the Article Number feature for this journal first."
 
 msgid "plugins.generic.articleNumber.field.error.published"
-msgstr "This article is already published, so its Article Number cannot be changed — the published coordinate is permanent and changing it would break citation and indexing matches. To back-fill an Article Number on already-published articles, use the plugin's migration tool instead."
+msgstr "This article is already published, so its Article Number cannot be changed: a published number is permanent, and changing it would break citation and indexing matches. To add a number to already-published articles, use the old-article tools in the plugin settings."
 
 msgid "plugins.generic.articleNumber.migrate.scan.articles"
 msgstr "%a% article(s) in this journal: %p% published or scheduled, %o% in progress or declined."
@@ -185,7 +170,7 @@ msgid "plugins.generic.articleNumber.migrate.manual.title"
 msgstr "%m% value(s) need a manual check. They will NOT be converted:"
 
 msgid "plugins.generic.articleNumber.migrate.manual.col.id"
-msgstr "Publication ID"
+msgstr "ID"
 
 msgid "plugins.generic.articleNumber.migrate.manual.col.issue"
 msgstr "Issue"
@@ -224,10 +209,10 @@ msgid "plugins.generic.articleNumber.settings.showInDetails.themeNote"
 msgstr "Your active theme already shows the Article Number itself, so this is off by default. Turn it on only if you also want the plugin's own item."
 
 msgid "plugins.generic.articleNumber.settings.deriveOnPublish"
-msgstr "Derive the number from the pages value when an article is published"
+msgstr "Use the number in Pages when an article is published"
 
 msgid "plugins.generic.articleNumber.settings.deriveOnPublish.description"
-msgstr "When an article is published or scheduled without an Article Number and its Pages value looks like an article number (for example e0231470), that value is copied into the Article Number field. Real page ranges and unclear values are left alone, a number typed by hand is never replaced, and Pages is never changed. A number that another article already uses is not written: you are warned in the publish window and under the Article Number field, and Scan lists it for a manual check."
+msgstr "If Pages holds an article number such as e2601, it is copied to the Article Number field when the article is published or scheduled. Real page ranges and numbers typed by hand are left alone."
 
 msgid "plugins.generic.articleNumber.migrate.scan.unpublished"
 msgstr "%u% article(s) were skipped because they are not published (in progress or declined). When an article is published, its number is filled in automatically if its Pages value looks like an article number that no other article uses; otherwise type it in the Issue form before publication."
@@ -247,3 +232,243 @@ msgstr "No Article Number was written at publication: the Pages value “{$value
 
 msgid "plugins.generic.articleNumber.migrate.reason.duplicate"
 msgstr "Same number as submission #%id%: it is not written twice"
+
+# How article numbers are given ---------------------------------
+msgid "plugins.generic.articleNumber.numbering.title"
+msgstr "How should article numbers be given?"
+
+msgid "plugins.generic.articleNumber.numbering.intro"
+msgstr "Choose one way. The editor clicks “Assign number” on an article; if it is left empty, the number is given when the article is published. A number that has been used is not given again."
+
+msgid "plugins.generic.articleNumber.numbering.next"
+msgstr "Next:"
+
+msgid "plugins.generic.articleNumber.numbering.example"
+msgstr "Example:"
+
+msgid "plugins.generic.articleNumber.numbering.advanced"
+msgstr "Advanced"
+
+msgid "plugins.generic.articleNumber.numbering.auto"
+msgstr "When an article is published or scheduled and its number is still empty, give it automatically"
+
+msgid "plugins.generic.articleNumber.numbering.auto.help"
+msgstr "If Pages holds a real page range, no number is given."
+
+msgid "plugins.generic.articleNumber.numbering.auto.help.pages"
+msgstr "A number written in Pages is used first."
+
+msgid "plugins.generic.articleNumber.numbering.randomUpgraded"
+msgstr "Free 4-digit random numbers are running out, so new random numbers now have 5 digits."
+
+msgid "plugins.generic.articleNumber.method.manual"
+msgstr "By hand"
+
+msgid "plugins.generic.articleNumber.method.manual.help"
+msgstr "Editors type each number themselves; there is no “Assign number” button and nothing is given automatically. This is how it works until you choose another way."
+
+msgid "plugins.generic.articleNumber.method.yearSeq"
+msgstr "Year and sequence"
+
+msgid "plugins.generic.articleNumber.method.yearSeq.help"
+msgstr "The year, then a sequence that starts again each year."
+
+msgid "plugins.generic.articleNumber.method.continuous"
+msgstr "Continuous sequence"
+
+msgid "plugins.generic.articleNumber.method.continuous.help"
+msgstr "It never starts again; it continues from your last number."
+
+msgid "plugins.generic.articleNumber.method.submissionId"
+msgstr "OJS submission number"
+
+msgid "plugins.generic.articleNumber.method.submissionId.help"
+msgstr "The number OJS gave the submission. There may be gaps between numbers."
+
+msgid "plugins.generic.articleNumber.method.random"
+msgstr "Random"
+
+msgid "plugins.generic.articleNumber.method.random.help"
+msgstr "A random number that no other article has."
+
+msgid "plugins.generic.articleNumber.method.custom"
+msgstr "My own format"
+
+msgid "plugins.generic.articleNumber.method.custom.help"
+msgstr "Build the number from year, volume, issue and a sequence."
+
+msgid "plugins.generic.articleNumber.option.prefix"
+msgstr "Letter before the digits"
+
+msgid "plugins.generic.articleNumber.option.prefix.help"
+msgstr "“e” by default. Leave it empty for none."
+
+msgid "plugins.generic.articleNumber.option.counterDigits"
+msgstr "How many digits should the sequence have?"
+
+msgid "plugins.generic.articleNumber.option.noPadding"
+msgstr "no leading zeros"
+
+msgid "plugins.generic.articleNumber.option.firstNumber"
+msgstr "First number"
+
+msgid "plugins.generic.articleNumber.custom.format"
+msgstr "Format"
+
+msgid "plugins.generic.articleNumber.custom.format.help"
+msgstr "Click a part to add it. Anything else you type stays as written."
+
+msgid "plugins.generic.articleNumber.custom.token.year"
+msgstr "Year (2026)"
+
+msgid "plugins.generic.articleNumber.custom.token.year2"
+msgstr "Year (26)"
+
+msgid "plugins.generic.articleNumber.custom.token.volume"
+msgstr "Volume"
+
+msgid "plugins.generic.articleNumber.custom.token.issue"
+msgstr "Issue"
+
+msgid "plugins.generic.articleNumber.custom.token.counter"
+msgstr "Sequence"
+
+msgid "plugins.generic.articleNumber.custom.reset"
+msgstr "Sequence starts again"
+
+msgid "plugins.generic.articleNumber.custom.reset.issue"
+msgstr "in each issue"
+
+msgid "plugins.generic.articleNumber.custom.reset.year"
+msgstr "each year"
+
+msgid "plugins.generic.articleNumber.custom.reset.never"
+msgstr "never"
+
+msgid "plugins.generic.articleNumber.assign.button"
+msgstr "Assign number"
+
+msgid "plugins.generic.articleNumber.assign.note.randomFiveDigits"
+msgstr "Free 4-digit numbers are running out: this number has 5 digits."
+
+msgid "plugins.generic.articleNumber.assign.notice.failed"
+msgstr "No Article Number was given to submission #{$submissionId}: {$reason}"
+
+msgid "plugins.generic.articleNumber.assign.error.manual"
+msgstr "Numbers are typed by hand in this journal."
+
+msgid "plugins.generic.articleNumber.assign.error.idTaken"
+msgstr "The submission number is already used by another article. Type a number by hand."
+
+msgid "plugins.generic.articleNumber.assign.error.randomFull"
+msgstr "No free random number was found. Type a number by hand."
+
+msgid "plugins.generic.articleNumber.assign.error.needIssue"
+msgstr "Assign the article to an issue first: the chosen format uses the volume or the issue."
+
+msgid "plugins.generic.articleNumber.assign.error.customTaken"
+msgstr "This number is already used. Add a sequence to your format."
+
+msgid "plugins.generic.articleNumber.assign.error.disabled"
+msgstr "The Article Number field is not enabled for this journal."
+
+msgid "plugins.generic.articleNumber.assign.error.notFound"
+msgstr "This article was not found."
+
+msgid "plugins.generic.articleNumber.assign.error.published"
+msgstr "A published article's number cannot be changed."
+
+msgid "plugins.generic.articleNumber.assign.error.hasNumber"
+msgstr "This article already has a number."
+
+# Older articles ---------------------------------------------
+msgid "plugins.generic.articleNumber.migrate.sample.convert"
+msgstr "Article %id%: Pages '%pages%' → Article Number '%value%'"
+
+msgid "plugins.generic.articleNumber.migrate.sample.removed"
+msgstr "Article %id%: removed Article Number '%removed%'"
+
+msgid "plugins.generic.articleNumber.migrate.plain.title"
+msgstr "Plain numbers such as “7” or “12” could be page numbers or article numbers, so nothing is chosen for you. Tick the ones that are Article Numbers:"
+
+msgid "plugins.generic.articleNumber.migrate.plain.all"
+msgstr "All of these are Article Numbers"
+
+msgid "plugins.generic.articleNumber.migrate.plain.col"
+msgstr "Article Number?"
+
+msgid "plugins.generic.articleNumber.migrate.plain.hint"
+msgstr "Nothing is ticked until you tick it. Apply copies the ticked numbers; Undo takes them away again."
+
+msgid "plugins.generic.articleNumber.migrate.old.title"
+msgstr "Number older articles that have no number at all"
+
+msgid "plugins.generic.articleNumber.migrate.old.intro"
+msgstr "%n% published article(s) have neither an Article Number nor Pages. They can be given numbers in the way chosen above, oldest first, each with the year it was published. Be aware: their citations will change, and if they have a Crossref DOI record that record must be submitted again (this plugin does not send it). Look at the list first; nothing is written until you confirm. Undo removes these numbers again."
+
+msgid "plugins.generic.articleNumber.migrate.old.list"
+msgstr "Show the list"
+
+msgid "plugins.generic.articleNumber.migrate.old.col.date"
+msgstr "Published"
+
+msgid "plugins.generic.articleNumber.migrate.old.col.number"
+msgstr "Number it would get"
+
+msgid "plugins.generic.articleNumber.migrate.old.random"
+msgstr "The way chosen is “Random”, so these are only examples; the real numbers are drawn when you confirm."
+
+msgid "plugins.generic.articleNumber.migrate.old.manual"
+msgstr "First choose a way to give numbers above, then Save, then come back here."
+
+msgid "plugins.generic.articleNumber.migrate.old.apply"
+msgstr "Give these numbers"
+
+msgid "plugins.generic.articleNumber.migrate.old.confirm"
+msgstr "This gives a number to %n% older article(s). Their citations change, and a Crossref DOI record, if there is one, must be submitted again. You can undo it with Undo. Continue?"
+
+msgid "plugins.generic.articleNumber.migrate.old.done"
+msgstr "Done: %n% article(s) numbered. %s% could not be numbered."
+
+msgid "plugins.generic.articleNumber.migrate.old.stale"
+msgstr "The articles changed since the list was shown, so nothing was written. Show the list again."
+
+msgid "plugins.generic.articleNumber.migrate.old.saveFirst"
+msgstr "Save the settings first. The way you chose in this window is not saved yet, and the list is made from the saved one."
+
+msgid "plugins.generic.articleNumber.migrate.old.none"
+msgstr "No older article is without a number."
+
+msgid "plugins.generic.articleNumber.migrate.continue.text"
+msgstr "Your latest number is %last%. Carry on from %next%?"
+
+msgid "plugins.generic.articleNumber.migrate.continue.button"
+msgstr "Yes, carry on this way"
+
+msgid "plugins.generic.articleNumber.migrate.continue.done"
+msgstr "Set up above. Check it, then Save."
+
+msgid "plugins.generic.articleNumber.numbering.manualNote"
+msgstr "With “By hand” there is no “Assign number” button and no automatic numbering."
+
+msgid "plugins.generic.articleNumber.option.counterDigits.example"
+msgstr "2 digits: 01, 3 digits: 001."
+
+msgid "plugins.generic.articleNumber.option.counterDigits.exampleCont"
+msgstr "4 digits: 0001, 5 digits: 00001."
+
+msgid "plugins.generic.articleNumber.option.randomDigits"
+msgstr "How many digits should the number have?"
+
+msgid "plugins.generic.articleNumber.uniqueness.taken"
+msgstr "This number is used by another article. Press “Assign number” or type another number."
+
+msgid "plugins.generic.articleNumber.assign.done"
+msgstr "Number written. Press Save to keep it."
+
+msgid "plugins.generic.articleNumber.assign.notice.pagesUnclear"
+msgstr "No Article Number was given to submission #{$submissionId}. It is not clear whether the Pages value “{$value}” is a page or an article number. To give a number, unpublish or unschedule the article, fill in the Article Number field and publish again."
+
+msgid "plugins.generic.articleNumber.assign.notice.previouslyPublished"
+msgstr "Submission #{$submissionId} was published before without an Article Number, so none was given automatically: its citation stays as it is. To add one, unpublish the article, press \"Assign number\" in its Issue tab and publish again."
+

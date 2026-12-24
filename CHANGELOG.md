@@ -2,6 +2,32 @@
 
 All notable changes to the **Article Number Plugin for OJS** (OJS 3.4 and 3.5 package) are documented here.
 
+## [2.1.0.5] — 2026-12-24 — ojs3.4-3.5
+
+### Added
+- **Ways to give article numbers.** One question in the settings: by hand (default), year and sequence (`e2601`), continuous sequence (`e1`, `e0001`), OJS submission number (`e1234`), random (`e4827`) or your own format. Each way shows its next number; the letter before the digits can be changed or left empty. A number already in use is not given again, and neither is one still written in the *Pages* field of another article.
+- **Assign number** button next to the Article Number field of an unpublished article, in the Issue form and in QuickSubmit. Two editors never get the same number.
+- If the number is still empty when an article is published or scheduled, one is given automatically (can be switched off): a number written in *Pages* first, none when *Pages* holds a real page range, otherwise the chosen way. An article that was published before without a number is not numbered, since that would change how it is cited; the editor is told how to add one.
+- Older articles: plain numbers in *Pages* (“7”) can be approved in bulk or one by one; published articles without a number can be numbered from a list (list first, then confirm; Undo removes). *Scan* can offer to carry on the pattern of the numbers you already have, keeping its digits (`e0231470` goes on as `e0231471`).
+
+### Changed
+- An update changes no journal's behaviour: the old suggestion setting is read as before (off → *By hand*; on → *My own format*, counter per issue).
+- The Article Number field's help text is one short sentence; which export reads which field is explained in the README. After *Assign number* a short line says the number is kept only after *Save*.
+- Plainer wording in the settings window and in the plugin description, in every language; no internal codes are shown there.
+- Clearer notices when *Pages* holds something that could be a page or an article number, and when a number is already used by another article.
+
+### Fixed
+- A suggestion template such as `e26{:02d}` no longer produces `e262603` after `e2601`, `e2602`.
+
+### Türkçe
+- **Numara verme yolları.** Ayarlarda tek soru: elle (varsayılan), yıl ve sıra (`e2601`), kesintisiz sıra (`e1`, `e0001`), OJS gönderi numarası (`e1234`), rastgele (`e4827`) ya da kendi biçiminiz. Her yol bir sonraki numarayı gösterir; rakamlardan önceki harf değiştirilebilir ya da boş bırakılabilir. Kullanılmış bir numara, başka bir makalenin *Sayfalar* alanında duruyor olsa da, yeniden verilmez.
+- Yayımlanmamış makalede Makale Numarası alanının yanında **Numara ver** düğmesi (Sayı formunda ve QuickSubmit'te). İki editör asla aynı numarayı almaz.
+- Makale yayımlanırken ya da planlanırken numara hâlâ boşsa kendiliğinden verilir (kapatılabilir): önce *Sayfalar*'a yazılmış numara, *Sayfalar*'da gerçek bir sayfa aralığı varsa hiç, aksi hâlde seçilen yol. Daha önce numarasız yayımlanmış makaleye verilmez (atfı değişirdi); editöre nasıl ekleneceği söylenir.
+- Eski makaleler: *Sayfalar*'daki düz sayılar (“7”) toplu ya da tek tek onaylanabilir; numarasız yayımlanmış makalelere liste gösterilip onaylanarak numara verilir (Geri Al kaldırır). *Tara*, eldeki numaraların düzenini hane sayısını koruyarak sürdürmeyi önerebilir (`e0231470` → `e0231471`).
+- Güncelleme hiçbir derginin düzenini değiştirmez: eski öneri ayarı eskisi gibi okunur (kapalı → *Elle*; açık → *Kendi biçimim*, sayı başına sayaç).
+- Alan açıklaması tek kısa cümle; ayar penceresi ve eklenti açıklaması her dilde sadeleşti, iç kodlar gösterilmiyor. *Sayfalar*'da sayfa mı makale numarası mı belli olmayan bir değer varsa ve bir numara başka makalede kullanılıyorsa uyarılar daha açık.
+- Düzeltme: `e26{:02d}` gibi bir öneri şablonu `e2601`, `e2602`'den sonra artık `e262603` üretmiyor.
+
 ## [2.0.0.11] — 2026-11-27 — ojs3.4-3.5
 
 First release for OJS 3.4.0.x and 3.5.0.x. One package for both.

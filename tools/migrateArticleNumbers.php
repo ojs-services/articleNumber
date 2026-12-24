@@ -80,7 +80,7 @@ class migrateArticleNumbers extends CommandLineTool {
         // With the plugin, so each journal's uniqueness scope is honoured.
         $service = new ArticleNumberService(new ArticleNumberPlugin());
 
-        $grand = array('derive' => 0, 'manual' => 0, 'realpage' => 0, 'empty' => 0, 'hasWorkNumber' => 0, 'changed' => 0, 'duplicate' => 0, 'unpublished' => 0);
+        $grand = array('derive' => 0, 'manual' => 0, 'plain' => 0, 'plainApplied' => 0, 'realpage' => 0, 'empty' => 0, 'hasWorkNumber' => 0, 'changed' => 0, 'duplicate' => 0, 'unpublished' => 0);
 
         echo "== Article Number migration ==  mode={$this->mode}  scope={$this->scope}\n\n";
 
@@ -91,6 +91,12 @@ class migrateArticleNumbers extends CommandLineTool {
             $res = $service->processJournal($cid, $this->mode);
             foreach ($res['counts'] as $k => $v) { $grand[$k] += $v; }
             $samples = $res['samples'];
+            $line = function ($s) {
+                if (isset($s['removed'])) return "Article {$s['id']}: removed Article Number '{$s['removed']}'";
+                if (isset($s['value'])) return "Article {$s['id']}: Pages '{$s['pages']}' -> Article Number '{$s['value']}'";
+                if (isset($s['other'])) return "Article {$s['id']}: Pages '{$s['pages']}' (same number as article {$s['other']})";
+                return "Article {$s['id']}: Pages '{$s['pages']}'";
+            };
             if ($this->mode !== 'rollback' && !empty($res['stats']['articles'])) {
                 $st = $res['stats'];
                 echo "  {$st['articles']} article(s): {$st['published']} published or scheduled, {$st['other']} in progress or declined; {$st['versions']} publication version(s) in total (only the current version of each article is converted).
@@ -99,15 +105,15 @@ class migrateArticleNumbers extends CommandLineTool {
 
             if (!empty($samples['derive'])) {
                 echo "  " . ($this->mode === 'rollback' ? 'Rolled back' : ($this->mode === 'apply' ? 'Derived' : 'Would derive')) . ":\n";
-                foreach ($samples['derive'] as $s) echo "    $s\n";
+                foreach ($samples['derive'] as $s) echo "    " . $line($s) . "\n";
             }
             if (!empty($samples['manual'])) {
                 echo "  Needs manual review (NOT converted; pages and DOI are left exactly as they are):\n";
-                foreach ($samples['manual'] as $s) echo "    $s  -> skipped, reported only\n";
+                foreach ($samples['manual'] as $s) echo "    " . $line($s) . "  -> skipped, reported only\n";
             }
             if (!empty($samples['duplicate'])) {
                 echo "  Same number as another article (NOT converted; decide which article it belongs to):\n";
-                foreach ($samples['duplicate'] as $s) echo "    $s  -> skipped, reported only\n";
+                foreach ($samples['duplicate'] as $s) echo "    " . $line($s) . "  -> skipped, reported only\n";
             }
             echo "\n";
 

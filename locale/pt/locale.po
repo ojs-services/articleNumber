@@ -16,7 +16,7 @@ msgid "plugins.generic.articleNumber.name"
 msgstr "Plugin Número do Artigo"
 
 msgid "plugins.generic.articleNumber.description"
-msgstr "Gere o «Número do Artigo» (elocation-id) das revistas digitais como metadado separado do intervalo de páginas, em conformidade com Crossref, JATS/PMC e Google Scholar."
+msgstr "Acrescenta um campo Número do Artigo separado para as revistas que usam um número de artigo em vez de números de página; leva o número à página do artigo, às citações e aos dados do Crossref e do Google Scholar."
 
 # Settings ---------------------------------------------------------------
 
@@ -33,7 +33,7 @@ msgid "plugins.generic.articleNumber.settings.showInDetails"
 msgstr "Mostrar o Número do Artigo no bloco de detalhes do artigo"
 
 msgid "plugins.generic.articleNumber.settings.showInDetails.description"
-msgstr "Se o seu tema já apresenta o Número do Artigo (por exemplo, Nivo, Atlas, Axis), desative esta opção para que não apareça duas vezes. Afeta apenas o item do plugin na página do artigo: nunca altera a exportação, a citação nem a correção do Google Scholar."
+msgstr "Se o seu tema já apresenta o Número do Artigo por si, desative esta opção para que não apareça duas vezes. Afeta apenas o item do plugin na página do artigo: nunca altera a exportação, a citação nem a correção do Google Scholar."
 
 msgid "plugins.generic.articleNumber.settings.showInToc"
 msgstr "Mostrar o Número do Artigo no índice do fascículo"
@@ -47,27 +47,12 @@ msgid "plugins.generic.articleNumber.field.label"
 msgstr "Número do Artigo"
 
 msgid "plugins.generic.articleNumber.field.description"
-msgstr "O localizador digital deste artigo (elocation-id), por exemplo e0231470 ou P2.16. Use-o <strong>em vez de</strong> um intervalo de páginas: quando existe um Número do Artigo, este passa a ser a coordenada de referência e o campo Páginas deve ficar vazio. Use Páginas apenas em artigos com um intervalo de páginas impresso. Se ambos estiverem preenchidos, o Crossref, o JATS e o Google Scholar usam o Número do Artigo; o DOAJ, o PubMed e outras exportações usam as Páginas."
+msgstr "Usa-se em vez de um intervalo de páginas (p. ex., e2601). Se existir um número, deixe o campo Páginas vazio."
 
 msgid "plugins.generic.articleNumber.citation.articleLabel"
 msgstr "Artigo"
 
 # Generator -----------------------------------------------------------
-
-msgid "plugins.generic.articleNumber.settings.generator.title"
-msgstr "Gerador de Número do Artigo (opcional)"
-
-msgid "plugins.generic.articleNumber.settings.generator.enabled"
-msgstr "Sugerir um Número do Artigo sequencial para artigos novos ainda não publicados"
-
-msgid "plugins.generic.articleNumber.settings.generator.template"
-msgstr "Modelo"
-
-msgid "plugins.generic.articleNumber.settings.generator.template.description"
-msgstr "Padrão do número sugerido. Use {:04d} para um contador com zeros à esquerda (por exemplo, e{:04d} → e0001) ou {n} para um contador simples. A sugestão é editável: nunca condiciona o campo, e o contador funciona por revista e fascículo. Predefinição: e{:04d}."
-
-msgid "plugins.generic.articleNumber.generator.suggested"
-msgstr "Próximo Número do Artigo sugerido: <strong>{$number}</strong> — escreva-o no campo acima para o utilizar."
 
 # Uniqueness --------------------------------------------------------
 
@@ -95,7 +80,7 @@ msgid "plugins.generic.articleNumber.migrate.title"
 msgstr "Converter números de página antigos em Números do Artigo (apenas esta revista)"
 
 msgid "plugins.generic.articleNumber.migrate.intro"
-msgstr "Algumas revistas tiveram de escrever números de artigo (por exemplo, e0231470) na caixa «Páginas» porque não existia um campo separado. Esta ferramenta encontra-os e copia-os para o sítio certo: o campo Número do Artigo. NUNCA altera o campo «Páginas» (o valor fica exatamente como está), não altera o valor (copia o número tal como foi encontrado), afeta apenas esta revista e pode ser desfeita em qualquer momento. Como funciona: 1. «Analisar» mostra o que seria convertido, sem alterar nada. 2. Reveja a lista. 3. «Aplicar» copia para o campo Número do Artigo apenas os números que viu na análise. 4. «Anular» remove os números que esta ferramenta copiou (o que tiver introduzido manualmente é mantido)."
+msgstr "Algumas revistas tiveram de escrever números de artigo (por exemplo, e0231470) na caixa «Páginas» porque não existia um campo separado. Esta ferramenta encontra-os e copia-os para o sítio certo: o campo Número do Artigo. NUNCA altera o campo «Páginas» (o valor fica exatamente como está), não altera o valor (copia o número tal como foi encontrado), afeta apenas esta revista e pode ser desfeita em qualquer momento. Como funciona: 1. «Analisar» mostra o que seria convertido, sem alterar nada. 2. Reveja a lista. 3. «Aplicar» copia para o campo Número do Artigo apenas os números que viu na análise. 4. «Anular» remove os números que esta ferramenta copiou (o que tiver introduzido manualmente é mantido). Números simples como “7” só são copiados depois de os assinalar, e abaixo pode dar-se número aos artigos antigos que não têm nenhum."
 
 msgid "plugins.generic.articleNumber.migrate.enableFirst"
 msgstr "Já guardou números de artigo no campo Páginas? Ative acima o campo Número do Artigo nesta revista, clique em Guardar e volte a abrir esta janela: aparecerá aqui uma secção para converter esses números de página antigos em Números do Artigo."
@@ -173,7 +158,7 @@ msgid "plugins.generic.articleNumber.migrate.error.disabled"
 msgstr "Ative primeiro a funcionalidade Número do Artigo nesta revista."
 
 msgid "plugins.generic.articleNumber.field.error.published"
-msgstr "Este artigo já está publicado, pelo que o seu Número do Artigo não pode ser alterado: a coordenada publicada é permanente e alterá-la quebraria as correspondências de citação e de indexação. Para preencher o Número do Artigo em artigos já publicados, use antes a ferramenta de migração do plugin."
+msgstr "Este artigo já está publicado, pelo que o seu Número do Artigo não pode ser alterado: um número publicado é permanente e alterá-lo quebraria as correspondências de citação e de indexação. Para acrescentar um número a artigos já publicados, use as ferramentas para artigos antigos nas definições do plugin."
 
 msgid "plugins.generic.articleNumber.migrate.scan.articles"
 msgstr "%a% artigo(s) nesta revista: %p% publicados ou agendados, %o% em curso ou rejeitados."
@@ -185,7 +170,7 @@ msgid "plugins.generic.articleNumber.migrate.manual.title"
 msgstr "%m% valor(es) precisam de verificação manual. NÃO serão convertidos:"
 
 msgid "plugins.generic.articleNumber.migrate.manual.col.id"
-msgstr "ID da publicação"
+msgstr "ID"
 
 msgid "plugins.generic.articleNumber.migrate.manual.col.issue"
 msgstr "Fascículo"
@@ -224,10 +209,10 @@ msgid "plugins.generic.articleNumber.settings.showInDetails.themeNote"
 msgstr "O seu tema ativo já apresenta o Número do Artigo por si, por isso esta opção está desligada por predefinição. Ligue-a apenas se também quiser o item próprio do plugin."
 
 msgid "plugins.generic.articleNumber.settings.deriveOnPublish"
-msgstr "Derivar o número do valor de Páginas quando um artigo é publicado"
+msgstr "Usar o número de Páginas ao publicar o artigo"
 
 msgid "plugins.generic.articleNumber.settings.deriveOnPublish.description"
-msgstr "Quando um artigo é publicado ou agendado sem Número do Artigo e o seu valor de Páginas parece um número de artigo (por exemplo, e0231470), esse valor é copiado para o campo Número do Artigo. Os intervalos reais de páginas e os valores pouco claros não são alterados, um número escrito à mão nunca é substituído e Páginas nunca é modificado. Um número já utilizado por outro artigo não é gravado: é avisado na janela de publicação e por baixo do campo Número do Artigo, e a Análise inclui-o na lista de verificação manual."
+msgstr "Se Páginas tiver um número de artigo como e2601, é copiado para o campo Número do Artigo quando o artigo é publicado ou agendado. Os intervalos de páginas reais e os números escritos à mão não são alterados."
 
 msgid "plugins.generic.articleNumber.migrate.scan.unpublished"
 msgstr "%u% artigo(s) foram ignorados por não estarem publicados (em curso ou rejeitados). Quando um artigo é publicado, o seu número é preenchido automaticamente se o valor de Páginas parecer um número de artigo que nenhum outro artigo utiliza; caso contrário, escreva-o no formulário do fascículo antes da publicação."
@@ -247,3 +232,243 @@ msgstr "Na publicação não foi gravado nenhum Número do Artigo: o valor de P�
 
 msgid "plugins.generic.articleNumber.migrate.reason.duplicate"
 msgstr "Mesmo número que a submissão #%id%: não é gravado duas vezes"
+
+# How article numbers are given ---------------------------------
+msgid "plugins.generic.articleNumber.numbering.title"
+msgstr "Como devem ser atribuídos os números dos artigos?"
+
+msgid "plugins.generic.articleNumber.numbering.intro"
+msgstr "Escolha uma forma. A equipa editorial clica em «Atribuir número» no artigo; se ficar vazio, o número é atribuído quando o artigo é publicado. Um número já usado não é atribuído de novo."
+
+msgid "plugins.generic.articleNumber.numbering.next"
+msgstr "Seguinte:"
+
+msgid "plugins.generic.articleNumber.numbering.example"
+msgstr "Exemplo:"
+
+msgid "plugins.generic.articleNumber.numbering.advanced"
+msgstr "Avançado"
+
+msgid "plugins.generic.articleNumber.numbering.auto"
+msgstr "Quando um artigo for publicado ou agendado e o número continuar vazio, atribuí-lo automaticamente"
+
+msgid "plugins.generic.articleNumber.numbering.auto.help"
+msgstr "Se Páginas tiver um intervalo real de páginas, não é atribuído número."
+
+msgid "plugins.generic.articleNumber.numbering.auto.help.pages"
+msgstr "Primeiro é usado um número escrito em Páginas."
+
+msgid "plugins.generic.articleNumber.numbering.randomUpgraded"
+msgstr "Os números aleatórios livres de 4 algarismos estão a esgotar-se; os novos números aleatórios passam a ter 5 algarismos."
+
+msgid "plugins.generic.articleNumber.method.manual"
+msgstr "À mão"
+
+msgid "plugins.generic.articleNumber.method.manual.help"
+msgstr "A equipa editorial escreve cada número; não há botão «Atribuir número» e nada é atribuído automaticamente. É assim que funciona até escolher outra forma."
+
+msgid "plugins.generic.articleNumber.method.yearSeq"
+msgstr "Ano e contador"
+
+msgid "plugins.generic.articleNumber.method.yearSeq.help"
+msgstr "O ano e um contador que recomeça todos os anos."
+
+msgid "plugins.generic.articleNumber.method.continuous"
+msgstr "Contador contínuo"
+
+msgid "plugins.generic.articleNumber.method.continuous.help"
+msgstr "Nunca recomeça; continua a partir do seu último número."
+
+msgid "plugins.generic.articleNumber.method.submissionId"
+msgstr "Número de submissão do OJS"
+
+msgid "plugins.generic.articleNumber.method.submissionId.help"
+msgstr "O número que o OJS atribuiu à submissão. Pode haver intervalos entre os números."
+
+msgid "plugins.generic.articleNumber.method.random"
+msgstr "Aleatório"
+
+msgid "plugins.generic.articleNumber.method.random.help"
+msgstr "Um número aleatório que nenhum outro artigo tem."
+
+msgid "plugins.generic.articleNumber.method.custom"
+msgstr "O meu próprio formato"
+
+msgid "plugins.generic.articleNumber.method.custom.help"
+msgstr "Construa o número com ano, volume, fascículo e um contador."
+
+msgid "plugins.generic.articleNumber.option.prefix"
+msgstr "Letra antes dos algarismos"
+
+msgid "plugins.generic.articleNumber.option.prefix.help"
+msgstr "«e» por predefinição. Deixe vazio para nenhuma."
+
+msgid "plugins.generic.articleNumber.option.counterDigits"
+msgstr "Quantos algarismos deve ter o contador?"
+
+msgid "plugins.generic.articleNumber.option.noPadding"
+msgstr "sem zeros à esquerda"
+
+msgid "plugins.generic.articleNumber.option.firstNumber"
+msgstr "Primeiro número"
+
+msgid "plugins.generic.articleNumber.custom.format"
+msgstr "Formato"
+
+msgid "plugins.generic.articleNumber.custom.format.help"
+msgstr "Clique numa parte para a acrescentar. Tudo o resto que escrever fica como está."
+
+msgid "plugins.generic.articleNumber.custom.token.year"
+msgstr "Ano (2026)"
+
+msgid "plugins.generic.articleNumber.custom.token.year2"
+msgstr "Ano (26)"
+
+msgid "plugins.generic.articleNumber.custom.token.volume"
+msgstr "Volume"
+
+msgid "plugins.generic.articleNumber.custom.token.issue"
+msgstr "Fascículo"
+
+msgid "plugins.generic.articleNumber.custom.token.counter"
+msgstr "Contador"
+
+msgid "plugins.generic.articleNumber.custom.reset"
+msgstr "O contador recomeça"
+
+msgid "plugins.generic.articleNumber.custom.reset.issue"
+msgstr "em cada fascículo"
+
+msgid "plugins.generic.articleNumber.custom.reset.year"
+msgstr "todos os anos"
+
+msgid "plugins.generic.articleNumber.custom.reset.never"
+msgstr "nunca"
+
+msgid "plugins.generic.articleNumber.assign.button"
+msgstr "Atribuir número"
+
+msgid "plugins.generic.articleNumber.assign.note.randomFiveDigits"
+msgstr "Os números livres de 4 algarismos estão a esgotar-se: este número tem 5 algarismos."
+
+msgid "plugins.generic.articleNumber.assign.notice.failed"
+msgstr "Não foi atribuído nenhum Número do Artigo à submissão #{$submissionId}: {$reason}"
+
+msgid "plugins.generic.articleNumber.assign.error.manual"
+msgstr "Nesta revista os números são escritos à mão."
+
+msgid "plugins.generic.articleNumber.assign.error.idTaken"
+msgstr "O número de submissão já é usado por outro artigo. Escreva um número à mão."
+
+msgid "plugins.generic.articleNumber.assign.error.randomFull"
+msgstr "Não foi encontrado nenhum número aleatório livre. Escreva um número à mão."
+
+msgid "plugins.generic.articleNumber.assign.error.needIssue"
+msgstr "Atribua primeiro o artigo a um fascículo: o formato escolhido usa o volume ou o fascículo."
+
+msgid "plugins.generic.articleNumber.assign.error.customTaken"
+msgstr "Este número já está em uso. Acrescente um contador ao seu formato."
+
+msgid "plugins.generic.articleNumber.assign.error.disabled"
+msgstr "O campo Número do Artigo não está ativado nesta revista."
+
+msgid "plugins.generic.articleNumber.assign.error.notFound"
+msgstr "O artigo não foi encontrado."
+
+msgid "plugins.generic.articleNumber.assign.error.published"
+msgstr "O número de um artigo publicado não pode ser alterado."
+
+msgid "plugins.generic.articleNumber.assign.error.hasNumber"
+msgstr "Este artigo já tem um número."
+
+# Older articles ---------------------------------------------
+msgid "plugins.generic.articleNumber.migrate.sample.convert"
+msgstr "Artigo %id%: Páginas '%pages%' → Número do Artigo '%value%'"
+
+msgid "plugins.generic.articleNumber.migrate.sample.removed"
+msgstr "Artigo %id%: Número do Artigo '%removed%' removido"
+
+msgid "plugins.generic.articleNumber.migrate.plain.title"
+msgstr "Números simples como “7” ou “12” podem ser números de página ou de artigo, por isso nada é escolhido por si. Assinale os que são Número do Artigo:"
+
+msgid "plugins.generic.articleNumber.migrate.plain.all"
+msgstr "Todos estes são Números do Artigo"
+
+msgid "plugins.generic.articleNumber.migrate.plain.col"
+msgstr "Número do Artigo?"
+
+msgid "plugins.generic.articleNumber.migrate.plain.hint"
+msgstr "Nada fica assinalado até o assinalar. Aplicar copia os números assinalados; Desfazer remove-os de novo."
+
+msgid "plugins.generic.articleNumber.migrate.old.title"
+msgstr "Dar número aos artigos antigos que não têm nenhum"
+
+msgid "plugins.generic.articleNumber.migrate.old.intro"
+msgstr "%n% artigo(s) publicado(s) não têm Número do Artigo nem Páginas. Pode dar-se-lhes número pela forma escolhida acima, do mais antigo para o mais recente e com o ano em que foram publicados. Atenção: as suas citações vão mudar e, se tiverem registo DOI na Crossref, esse registo tem de ser enviado de novo (este plugin não o envia). Veja primeiro a lista; nada é escrito até confirmar. Desfazer remove estes números de novo."
+
+msgid "plugins.generic.articleNumber.migrate.old.list"
+msgstr "Mostrar a lista"
+
+msgid "plugins.generic.articleNumber.migrate.old.col.date"
+msgstr "Publicado"
+
+msgid "plugins.generic.articleNumber.migrate.old.col.number"
+msgstr "Número que receberia"
+
+msgid "plugins.generic.articleNumber.migrate.old.random"
+msgstr "A forma escolhida é “Aleatório”, por isso estes são apenas exemplos; os números reais são sorteados ao confirmar."
+
+msgid "plugins.generic.articleNumber.migrate.old.manual"
+msgstr "Escolha primeiro acima uma forma de dar números, guarde e volte aqui."
+
+msgid "plugins.generic.articleNumber.migrate.old.apply"
+msgstr "Dar estes números"
+
+msgid "plugins.generic.articleNumber.migrate.old.confirm"
+msgstr "Vai dar-se número a %n% artigo(s) antigo(s). As suas citações mudam e, se existir registo DOI na Crossref, tem de ser enviado de novo. Pode desfazer com Desfazer. Continuar?"
+
+msgid "plugins.generic.articleNumber.migrate.old.done"
+msgstr "Concluído: %n% artigo(s) numerado(s). %s% não puderam ser numerados."
+
+msgid "plugins.generic.articleNumber.migrate.old.stale"
+msgstr "Os artigos mudaram desde que a lista foi mostrada, por isso nada foi escrito. Mostre a lista de novo."
+
+msgid "plugins.generic.articleNumber.migrate.old.saveFirst"
+msgstr "Guarde primeiro as definições. A forma que escolheu nesta janela ainda não está guardada e a lista é feita com a guardada."
+
+msgid "plugins.generic.articleNumber.migrate.old.none"
+msgstr "Nenhum artigo antigo está sem número."
+
+msgid "plugins.generic.articleNumber.migrate.continue.text"
+msgstr "O seu último número é %last%. Continuar a partir de %next%?"
+
+msgid "plugins.generic.articleNumber.migrate.continue.button"
+msgstr "Sim, continuar assim"
+
+msgid "plugins.generic.articleNumber.migrate.continue.done"
+msgstr "Definido acima. Verifique e guarde."
+
+msgid "plugins.generic.articleNumber.numbering.manualNote"
+msgstr "Com «À mão» não há botão «Atribuir número» nem numeração automática."
+
+msgid "plugins.generic.articleNumber.option.counterDigits.example"
+msgstr "2 algarismos: 01, 3 algarismos: 001."
+
+msgid "plugins.generic.articleNumber.option.counterDigits.exampleCont"
+msgstr "4 algarismos: 0001, 5 algarismos: 00001."
+
+msgid "plugins.generic.articleNumber.option.randomDigits"
+msgstr "Quantos algarismos deve ter o número?"
+
+msgid "plugins.generic.articleNumber.uniqueness.taken"
+msgstr "Este número é usado por outro artigo. Clique em «Atribuir número» ou escreva outro número."
+
+msgid "plugins.generic.articleNumber.assign.done"
+msgstr "Número escrito. Clique em Guardar para o manter."
+
+msgid "plugins.generic.articleNumber.assign.notice.pagesUnclear"
+msgstr "Não foi atribuído nenhum Número do Artigo à submissão #{$submissionId}. Não é claro se o valor «{$value}» de Páginas é uma página ou um número de artigo. Para atribuir um número, anule a publicação ou o agendamento do artigo, preencha o campo Número do Artigo e volte a publicar."
+
+msgid "plugins.generic.articleNumber.assign.notice.previouslyPublished"
+msgstr "A submissão #{$submissionId} foi publicada antes sem Número do Artigo, por isso não foi atribuído nenhum automaticamente: a sua citação mantém-se. Para acrescentar um, anule a publicação do artigo, clique em «Atribuir número» no separador Número e volte a publicar."
+
