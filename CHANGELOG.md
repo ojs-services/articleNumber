@@ -6,6 +6,14 @@ project aims to follow [Semantic Versioning](https://semver.org/).
 
 Target platform: **OJS 3.3.x** (PHP 7.4–8.1). OJS 3.4 and 3.5 have their own package (2.x).
 
+## [1.8.0.7] — 2026-12-25 — ojs3.3
+
+### Added
+- A typed Article Number that another article still has only in its *Pages* field now gives a warning under the field and in the publish window. Saving and publishing are not blocked.
+
+### Türkçe
+- Elle yazılan Makale Numarası başka bir makalenin yalnız *Sayfalar* alanında duruyorsa, alanın altında ve yayımlama penceresinde uyarı çıkar. Kayıt ve yayım engellenmez.
+
 ## [1.8.0.6] — 2026-12-25 — ojs3.3
 
 ### Added

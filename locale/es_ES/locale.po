@@ -226,6 +226,15 @@ msgstr "No se escribió ningún Número de artículo en el envío #{$submissionI
 msgid "plugins.generic.articleNumber.duplicate.fieldPending"
 msgstr "El valor de Páginas «{$value}» ya lo usa el envío #{$otherId}, así que no se copiará aquí al publicar. Escriba un Número de artículo distinto o deje el campo vacío."
 
+msgid "plugins.generic.articleNumber.usedInPages.field"
+msgstr "Este número también está en el campo Páginas del envío #{$otherId}. Puede usarlo; si no quiere que dos artículos tengan el mismo número, escriba otro."
+
+msgid "plugins.generic.articleNumber.usedInPages.fieldAssign"
+msgstr "Este número también está en el campo Páginas del envío #{$otherId}. Puede usarlo; si no quiere que dos artículos tengan el mismo número, escriba otro, o vacíe este campo, guarde y pulse después «Asignar número»."
+
+msgid "plugins.generic.articleNumber.usedInPages.publishForm"
+msgstr "El Número de artículo «{$value}» también está en el campo Páginas del envío #{$otherId}. Puede publicar de todos modos. Para dar un número distinto, cierre esta ventana, cambie el Número de artículo, guarde y después publique."
+
 msgid "plugins.generic.articleNumber.duplicate.fieldSkipped"
 msgstr "Al publicar no se escribió ningún Número de artículo: el valor de Páginas «{$value}» ya lo usa el envío #{$otherId}. Para añadir un número distinto, retire la publicación del artículo, escríbalo aquí y vuelva a publicar."
 

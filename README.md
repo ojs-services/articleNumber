@@ -46,7 +46,7 @@ scope. OJS 3.4 and 3.5 have their own package (2.x).
 |---|---|
 | Editor UI | "Article Number" field on the publication issue-entry form (after *Pages*), with usage guidance; the number of a published article cannot be changed. |
 | Quick Submit | The same field is available in the Quick Submit import form. |
-| Uniqueness | The same Article Number cannot be assigned to two articles in one journal; on an unpublished article this is blocked at save, and the plugin itself never writes a used number (at publication or in the migration). Scope is a per-journal setting (journal-wide by default; per-issue optional). |
+| Uniqueness | The same Article Number cannot be assigned to two articles in one journal; on an unpublished article this is blocked at save, and the plugin itself never writes a used number (at publication or in the migration). Scope is a per-journal setting (journal-wide by default; per-issue optional). A number that another article has only in *Pages* gives a warning; saving goes on. |
 | Reader page | Shows "Article Number: X" on the article landing page (theme-independent); can be hidden per journal when the theme renders it itself. |
 | Google Scholar | When an article number is set, `citation_firstpage` carries the number (as PLOS does) and no `citation_lastpage` is sent; the fake first = last page pair made from *Pages* is not sent. Nothing is added on version URLs (`article/view/ID/version/N`), where OJS core adds no Scholar tags either. |
 | Crossref | Injects `<publisher_item><item_number item_number_type="article_number">` and drops `<pages>`; XSD-valid; no fork. |

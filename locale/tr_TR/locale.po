@@ -227,6 +227,15 @@ msgstr "#{$submissionId} numaralı gönderiye Makale Numarası yazılmadı: Sayf
 msgid "plugins.generic.articleNumber.duplicate.fieldPending"
 msgstr "Sayfalar alanındaki “{$value}” değerini #{$otherId} numaralı gönderi zaten kullanıyor; bu yüzden yayımda buraya kopyalanmayacak. Farklı bir Makale Numarası yazın ya da alanı boş bırakın."
 
+msgid "plugins.generic.articleNumber.usedInPages.field"
+msgstr "Bu numara #{$otherId} numaralı gönderinin Sayfalar alanında da var. Yine de kullanabilirsiniz; aynı numara iki makalede olmasın isterseniz başka bir numara yazın."
+
+msgid "plugins.generic.articleNumber.usedInPages.fieldAssign"
+msgstr "Bu numara #{$otherId} numaralı gönderinin Sayfalar alanında da var. Yine de kullanabilirsiniz; aynı numara iki makalede olmasın isterseniz başka bir numara yazın ya da alanı boşaltıp kaydedin, sonra “Numara ver”e basın."
+
+msgid "plugins.generic.articleNumber.usedInPages.publishForm"
+msgstr "“{$value}” Makale Numarası #{$otherId} numaralı gönderinin Sayfalar alanında da var. Yine de yayımlayabilirsiniz. Farklı bir numara vermek için bu pencereyi kapatın, Makale Numarası alanını değiştirip kaydedin, ardından yayımlayın."
+
 msgid "plugins.generic.articleNumber.duplicate.fieldSkipped"
 msgstr "Yayımda Makale Numarası yazılmadı: Sayfalar alanındaki “{$value}” değerini #{$otherId} numaralı gönderi zaten kullanıyor. Farklı bir numara vermek için makalenin yayımını geri alın, numarayı buraya yazın ve yeniden yayımlayın."
 

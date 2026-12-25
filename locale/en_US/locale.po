@@ -227,6 +227,15 @@ msgstr "No Article Number was written to submission #{$submissionId}: the Pages 
 msgid "plugins.generic.articleNumber.duplicate.fieldPending"
 msgstr "The Pages value “{$value}” is already used by submission #{$otherId}, so it will not be copied here at publication. Type a different Article Number, or leave this empty."
 
+msgid "plugins.generic.articleNumber.usedInPages.field"
+msgstr "This number is also in the Pages field of submission #{$otherId}. You can use it; if two articles should not have the same number, type a different one."
+
+msgid "plugins.generic.articleNumber.usedInPages.fieldAssign"
+msgstr "This number is also in the Pages field of submission #{$otherId}. You can use it; if two articles should not have the same number, type a different one, or empty this field, save, and then press “Assign number”."
+
+msgid "plugins.generic.articleNumber.usedInPages.publishForm"
+msgstr "The Article Number “{$value}” is also in the Pages field of submission #{$otherId}. You can still publish. To give a different number, close this window, change the Article Number and save, then publish."
+
 msgid "plugins.generic.articleNumber.duplicate.fieldSkipped"
 msgstr "No Article Number was written at publication: the Pages value “{$value}” is already used by submission #{$otherId}. To add a different number, unpublish the article, type it here and publish again."
 

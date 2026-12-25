@@ -45,7 +45,7 @@ kurulumlarda, varsayılan ve özel temalarda çalışır. OMP/OPS kapsam dışı
 |---|---|
 | Editör arayüzü | Yayın sayı-girişi formunda (*Sayfalar*'dan sonra) kullanım yönergeli "Makale Numarası" alanı; yayımlanmış bir makalenin numarası değiştirilemez. |
 | Quick Submit | Aynı alan Quick Submit içe aktarma formunda da vardır. |
-| Benzersizlik | Aynı Makale Numarası bir dergide iki makaleye verilemez; yayımlanmamış makalede kayıtta engellenir; eklentinin kendisi de kullanılan bir numarayı yazmaz (yayımda da göçte de). Kapsam dergi ayarıdır (varsayılan tüm dergi; isteğe bağlı sayı başına). |
+| Benzersizlik | Aynı Makale Numarası bir dergide iki makaleye verilemez; yayımlanmamış makalede kayıtta engellenir; eklentinin kendisi de kullanılan bir numarayı yazmaz (yayımda da göçte de). Kapsam dergi ayarıdır (varsayılan tüm dergi; isteğe bağlı sayı başına). Numara başka bir makalenin yalnız *Sayfalar* alanındaysa uyarı çıkar, kayıt engellenmez. |
 | Okur sayfası | Makale sayfasında "Makale Numarası: X" gösterir (temadan bağımsız); tema kendisi gösteriyorsa dergi bazında gizlenebilir. |
 | Google Scholar | Makale numarası varsa `citation_firstpage` numarayı taşır (PLOS'un yaptığı gibi) ve `citation_lastpage` gönderilmez; *Sayfalar*'dan üretilen sahte ilk = son sayfa çifti gönderilmez. |
 | Crossref | `<publisher_item><item_number item_number_type="article_number">` ekler ve `<pages>`'i çıkarır; XSD'ye uygundur; çatal yok. |

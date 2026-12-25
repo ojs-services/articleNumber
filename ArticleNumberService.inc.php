@@ -623,6 +623,26 @@ class ArticleNumberService
     // ------------------------------------------------------------------ //
 
     /**
+     * The submission that has this number in Pages and no Article Number yet, within the
+     * uniqueness setting; null when there is none. Same rows as for giving a number.
+     *
+     * @return int|null
+     */
+    public function findPagesCollision($contextId, $value, $excludeSubmissionId, $scope, $issueId = null)
+    {
+        $value = strtolower(trim((string) $value));
+        if ($value === '' || ($scope === 'issue' && !$issueId)) {
+            return null;
+        }
+        foreach ($this->pagesRows($contextId, $excludeSubmissionId, $value) as $row) {
+            if (strtolower($row['value']) === $value && ($scope !== 'issue' || $row['issueId'] === (int) $issueId)) {
+                return $row['submissionId'];
+            }
+        }
+        return null;
+    }
+
+    /**
      * Every number already used in the journal, with the issue of its article: the
      * Article Numbers, and the numbers still written in Pages (see pagesRows()).
      *
@@ -666,26 +686,33 @@ class ArticleNumberService
      * `plain`: not given again, but the counter does not go on from it. Page ranges and
      * unclear values do not count.
      *
-     * @return array see numberRows()
+     * @param string|null $like only rows whose Pages value contains this lower-case text (keeps a single check cheap)
+     * @return array see numberRows(), with 'submissionId' added
      */
-    private function pagesRows($contextId, $exceptSubmissionId = null)
+    private function pagesRows($contextId, $exceptSubmissionId = null, $like = null)
     {
+        $params = array(self::PROP_WORK_NUMBER, (int) $contextId, (int) $exceptSubmissionId);
+        $filter = '';
+        if ($like !== null) {
+            $filter = ' AND LOWER(pg.setting_value) LIKE ?';
+            $params[] = '%' . addcslashes($like, '\\%_') . '%';
+        }
         $dao = DAORegistry::getDAO('PublicationDAO');
-        $result = $dao->retrieve("SELECT pg.setting_value AS v, iss.setting_value AS i
+        $result = $dao->retrieve("SELECT s.submission_id AS sid, pg.setting_value AS v, iss.setting_value AS i
                FROM submissions s
                JOIN publications p ON p.publication_id = s.current_publication_id
                JOIN publication_settings pg ON pg.publication_id = p.publication_id AND pg.setting_name = 'pages' AND pg.locale = ''
                LEFT JOIN publication_settings wn ON wn.publication_id = p.publication_id AND wn.setting_name = ? AND wn.locale = ''
                LEFT JOIN publication_settings iss ON iss.publication_id = p.publication_id AND iss.setting_name = 'issueId' AND iss.locale = ''
                WHERE s.context_id = ? AND s.submission_id <> ? AND s.status IN (1, 3, 5)
-                 AND pg.setting_value <> '' AND (wn.setting_value IS NULL OR wn.setting_value = '')",
-            array(self::PROP_WORK_NUMBER, (int) $contextId, (int) $exceptSubmissionId));
+                 AND pg.setting_value <> '' AND (wn.setting_value IS NULL OR wn.setting_value = '')" . $filter,
+            $params);
         $out = array();
         foreach ($result as $row) {
             $class = self::classifyPages($row->v);
             $plain = $class === 'manual' && self::manualReason($row->v) === 'number';
             if ($class === 'derive' || $plain) {
-                $out[] = array('value' => trim((string) $row->v), 'issueId' => $row->i ? (int) $row->i : null, 'plain' => $plain);
+                $out[] = array('value' => trim((string) $row->v), 'issueId' => $row->i ? (int) $row->i : null, 'plain' => $plain, 'submissionId' => (int) $row->sid);
             }
         }
         return $out;
