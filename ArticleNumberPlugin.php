@@ -448,6 +448,12 @@ class ArticleNumberPlugin extends GenericPlugin
             $scope = $this->getUniquenessScope($contextId);
             if ($this->isWorkNumberTaken($contextId, (string) $value, (int) $publication->getData('submissionId'), $scope, $publication->getData('issueId'))) {
                 $description .= '<br><strong>' . $this->_uniquenessErrorMessage($contextId) . '</strong>';
+            } elseif ($usedIn = $this->_usedInPages($contextId, $publication)) {
+                // "Assign number" is only there while the field is empty, hence the two texts.
+                $key = $this->getNumberingConfig($contextId)['method'] === 'manual'
+                    ? 'plugins.generic.articleNumber.usedInPages.field'
+                    : 'plugins.generic.articleNumber.usedInPages.fieldAssign';
+                $description .= '<br><strong>' . __($key, array('otherId' => $usedIn)) . '</strong>';
             }
         } elseif ($publication) {
             $dup = $this->_publishDuplicate($contextId, $publication);
@@ -479,7 +485,8 @@ class ArticleNumberPlugin extends GenericPlugin
     /**
      * Hook callback for `Form::config::before`, publish confirmation window: when
      * the Article Number is empty and the Pages value that would be copied into it
-     * is already used by another article, say so before the editor publishes.
+     * is already used by another article, say so before the editor publishes. The same
+     * for a saved Article Number that another article still has in Pages.
      * Publishing itself is not blocked.
      *
      * @return bool false
@@ -498,14 +505,21 @@ class ArticleNumberPlugin extends GenericPlugin
             return false;
         }
         $dup = $this->_publishDuplicate($context->getId(), $form->publication);
-        if (!$dup) {
+        $usedIn = $dup ? null : $this->_usedInPages($context->getId(), $form->publication);
+        if (!$dup && !$usedIn) {
             return false;
         }
-        $form->addField(new FieldHTML('articleNumberDuplicate', [
-            'description' => '<p><strong>' . __('plugins.generic.articleNumber.duplicate.publishForm', array(
+        $text = $dup
+            ? __('plugins.generic.articleNumber.duplicate.publishForm', array(
                 'value' => htmlspecialchars($dup['value']),
                 'otherId' => $dup['otherId'],
-            )) . '</strong></p>',
+            ))
+            : __('plugins.generic.articleNumber.usedInPages.publishForm', array(
+                'value' => htmlspecialchars(trim((string) $form->publication->getData(self::PROP_WORK_NUMBER))),
+                'otherId' => $usedIn,
+            ));
+        $form->addField(new FieldHTML('articleNumberDuplicate', [
+            'description' => '<p><strong>' . $text . '</strong></p>',
             'groupId' => 'default',
         ]));
         return false;
@@ -540,6 +554,29 @@ class ArticleNumberPlugin extends GenericPlugin
             return null;
         }
         return array('value' => $derived['value'], 'otherId' => $service->submissionIdOf($derived['duplicateOf']));
+    }
+
+    /**
+     * The submission that has this publication's Article Number in Pages, without an
+     * Article Number of its own. Only a warning: saving and publishing go on. Null for a
+     * published article (its number is locked) and when the number is already another
+     * article's Article Number (saving is blocked then, with its own message).
+     *
+     * @return int|null
+     */
+    private function _usedInPages($contextId, $publication)
+    {
+        $value = trim((string) $publication->getData(self::PROP_WORK_NUMBER));
+        if ($value === '' || !$this->isFeatureEnabled($contextId) || (int) $publication->getData('status') === PKPSubmission::STATUS_PUBLISHED) {
+            return null;
+        }
+        $submissionId = (int) $publication->getData('submissionId');
+        $scope = $this->getUniquenessScope($contextId);
+        $issueId = $publication->getData('issueId');
+        if ($this->isWorkNumberTaken($contextId, $value, $submissionId, $scope, $issueId)) {
+            return null;
+        }
+        return $this->getService()->findPagesCollision($contextId, $value, $submissionId, $scope, $issueId);
     }
 
     /**

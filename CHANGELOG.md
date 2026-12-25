@@ -2,6 +2,14 @@
 
 All notable changes to the **Article Number Plugin for OJS** (OJS 3.4 and 3.5 package) are documented here.
 
+## [2.1.0.6] — 2026-12-25 — ojs3.4-3.5
+
+### Added
+- A typed Article Number that another article still has only in its *Pages* field now gives a warning under the field and in the publish window. Saving and publishing are not blocked.
+
+### Türkçe
+- Elle yazılan Makale Numarası başka bir makalenin yalnız *Sayfalar* alanında duruyorsa, alanın altında ve yayımlama penceresinde uyarı çıkar. Kayıt ve yayım engellenmez.
+
 ## [2.1.0.5] — 2026-12-24 — ojs3.4-3.5
 
 ### Added

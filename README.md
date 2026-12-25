@@ -22,7 +22,7 @@ Journals that publish continuously have no page numbers. Many of them type the a
 | Area | Behaviour |
 |---|---|
 | Editor field | An *Article Number* field on the publication **Issue** form, after *Pages*, with usage guidance. |
-| Uniqueness | The same number cannot be saved on two articles of one journal (or of one issue, by setting). The check blocks an unpublished article on save. The plugin itself never writes a used number either (at publication or in the migration). |
+| Uniqueness | The same number cannot be saved on two articles of one journal (or of one issue, by setting). The check blocks an unpublished article on save. The plugin itself never writes a used number either (at publication or in the migration). A number that another article has only in *Pages* gives a warning; saving goes on. |
 | QuickSubmit | The same field is in the form of the QuickSubmit plugin, with the same duplicate check. |
 | Published articles | Once an article is published its number is locked, so a number that was already deposited cannot change by accident. |
 | Article page | Shows *Article Number: X* in the article details; can be hidden per journal when the theme prints it itself. |

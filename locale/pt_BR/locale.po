@@ -227,6 +227,15 @@ msgstr "Nenhum Número do Artigo foi gravado na submissão #{$submissionId}: o v
 msgid "plugins.generic.articleNumber.duplicate.fieldPending"
 msgstr "O valor de Páginas “{$value}” já está sendo usado pela submissão #{$otherId}, por isso não será copiado para cá na publicação. Digite um Número do Artigo diferente ou deixe o campo em branco."
 
+msgid "plugins.generic.articleNumber.usedInPages.field"
+msgstr "Este número também está no campo Páginas da submissão #{$otherId}. Você pode usá-lo; se não quiser que dois artigos tenham o mesmo número, digite outro."
+
+msgid "plugins.generic.articleNumber.usedInPages.fieldAssign"
+msgstr "Este número também está no campo Páginas da submissão #{$otherId}. Você pode usá-lo; se não quiser que dois artigos tenham o mesmo número, digite outro, ou esvazie este campo, salve e depois clique em “Atribuir número”."
+
+msgid "plugins.generic.articleNumber.usedInPages.publishForm"
+msgstr "O Número do Artigo “{$value}” também está no campo Páginas da submissão #{$otherId}. Você ainda pode publicar. Para dar um número diferente, feche esta janela, altere o Número do Artigo, salve e depois publique."
+
 msgid "plugins.generic.articleNumber.duplicate.fieldSkipped"
 msgstr "Na publicação, nenhum Número do Artigo foi gravado: o valor de Páginas “{$value}” já está sendo usado pela submissão #{$otherId}. Para adicionar um número diferente, cancele a publicação do artigo, digite-o aqui e publique novamente."
 
