@@ -21,6 +21,8 @@
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  */
 
+require_once(dirname(__FILE__) . '/ArticleNumberNumbering.inc.php');
+
 class ArticleNumberService
 {
     /** PKP-aligned stored data key. Mirrors ArticleNumberPlugin::PROP_WORK_NUMBER. */
@@ -264,12 +266,16 @@ class ArticleNumberService
      *               set ("pubId:value" for every derive candidate), used by the
      *               panel to detect data changes between Scan and Apply.
      */
-    public function processJournal($contextId, $mode)
+    public function processJournal($contextId, $mode, $options = array())
     {
         $dao = DAORegistry::getDAO('PublicationDAO');
         $submissionService = Services::get('submission');
 
-        $counts = array('derive' => 0, 'manual' => 0, 'realpage' => 0, 'empty' => 0, 'hasWorkNumber' => 0, 'changed' => 0, 'duplicate' => 0, 'unpublished' => 0);
+        $counts = array('derive' => 0, 'manual' => 0, 'plain' => 0, 'plainApplied' => 0, 'realpage' => 0, 'empty' => 0, 'hasWorkNumber' => 0, 'changed' => 0, 'duplicate' => 0, 'unpublished' => 0);
+        // Plain numbers ('7', '12') the person approved as Article Numbers (publication ids).
+        $plainIds = array_map('intval', isset($options['plainIds']) ? (array) $options['plainIds'] : array());
+        // Published articles with neither Pages nor an Article Number.
+        $old = array();
         $samples = array('derive' => array(), 'manual' => array(), 'duplicate' => array());
         // Articles whose Pages value looks like an article number.
         $candidates = array();
@@ -305,7 +311,7 @@ class ArticleNumberService
                     $this->deleteRawSetting($dao, $pubId, self::PROP_WORK_NUMBER);
                     $this->deleteRawSetting($dao, $pubId, self::SETTING_DERIVED);
                     $counts['changed']++;
-                    if (count($samples['derive']) < self::SAMPLE_LIMIT) $samples['derive'][] = "#$pubId  removed '" . $existingWn . "'";
+                    if (count($samples['derive']) < self::SAMPLE_LIMIT) $samples['derive'][] = array('id' => $pubId, 'removed' => $existingWn);
                 }
                 continue;
             }
@@ -330,6 +336,8 @@ class ArticleNumberService
                 'duplicate' => false,
                 'duplicateOf' => null,
                 'articleNumber' => '',
+                'plain' => false,
+                'plainValue' => '',
             );
 
             // Only published (3) and scheduled (5) articles are converted. An article
@@ -366,8 +374,29 @@ class ArticleNumberService
                 );
             } elseif ($class === 'manual') {
                 // Not capped: every value that needs a human decision is listed.
-                $samples['manual'][] = "#$pubId  pages='" . $pages . "'";
+                $samples['manual'][] = array('id' => $pubId, 'pages' => (string) $pages);
                 $record['reason'] = self::manualReason($pages);
+                if ($record['reason'] === 'number') {
+                    // A plain number ("7", "12"): could be a page or a number; a person decides in bulk.
+                    $candidates[] = array(
+                        'index' => count($records),
+                        'pubId' => (int) $pubId,
+                        'submissionId' => (int) $submission->getId(),
+                        'issueId' => $publication->getData('issueId'),
+                        'pages' => (string) $pages,
+                        'value' => trim((string) $pages),
+                        'plain' => true,
+                    );
+                }
+            } elseif ($class === 'empty' && $status === 3) {
+                $old[] = array(
+                    'pubId' => (int) $pubId,
+                    'submissionId' => (int) $submission->getId(),
+                    'issueId' => $publication->getData('issueId') ? (int) $publication->getData('issueId') : null,
+                    'date' => substr((string) $publication->getData('datePublished'), 0, 10),
+                    'title' => $record['title'],
+                    'issue' => $record['issue'],
+                );
             }
             $records[] = $record;
         }
@@ -387,39 +416,54 @@ class ArticleNumberService
             $hit = $this->findWorkNumberCollision($contextId, $value, $c['submissionId'], $scope, $c['issueId']);
             $otherId = $hit ? $this->submissionIdOf($hit) : null;
             $key = $this->claimKey($c, $scope);
+            $plain = !empty($c['plain']);
             if (!$otherId && $key !== null && count($claims[$key]) > 1) {
                 foreach ($claims[$key] as $sid) {
                     if ($sid !== $c['submissionId']) { $otherId = $sid; break; }
                 }
             }
             if ($otherId) {
-                $counts['derive']--;
-                $counts['manual']++;
+                if (!$plain) {
+                    $counts['derive']--;
+                    $counts['manual']++;
+                }
                 $counts['duplicate']++;
                 $records[$c['index']]['result'] = 'check';
                 $records[$c['index']]['reason'] = 'duplicate';
                 $records[$c['index']]['duplicate'] = true;
                 $records[$c['index']]['duplicateOf'] = $otherId;
                 // Not capped: these need a human decision too.
-                $samples['duplicate'][] = "#$pubId  pages='" . $c['pages'] . "'  same number as submission #$otherId";
+                $samples['duplicate'][] = array('id' => $pubId, 'pages' => $c['pages'], 'other' => $otherId);
+                continue;
+            }
+            if ($plain) {
+                // Never part of the Scan signature: written only when approved one by one.
+                $counts['plain']++;
+                $records[$c['index']]['plain'] = true;
+                $records[$c['index']]['plainValue'] = $value;
+                if ($mode === 'apply' && in_array($pubId, $plainIds, true)) {
+                    $this->writeDerived($pubId, $value);
+                    $counts['changed']++;
+                    $counts['plainApplied']++;
+                }
                 continue;
             }
             $records[$c['index']]['articleNumber'] = $value;
             $sigParts[] = $pubId . ':' . $value; // full-candidate-set identity
-            if (count($samples['derive']) < self::SAMPLE_LIMIT) $samples['derive'][] = "#$pubId  pages='" . $c['pages'] . "'  ->  workNumber='" . $value . "'";
+            if (count($samples['derive']) < self::SAMPLE_LIMIT) $samples['derive'][] = array('id' => $pubId, 'pages' => $c['pages'], 'value' => $value);
             if ($mode === 'apply') {
                 $this->setRawSetting($dao, $pubId, self::PROP_WORK_NUMBER, $value);
                 $this->setRawSetting($dao, $pubId, self::SETTING_DERIVED, '1');
                 // pages-immutability self-check (cheap, per record)
                 $after = $this->getRawSetting($dao, $pubId, 'pages');
                 if ($after !== null && $after !== $c['pages']) {
-                    return array('counts' => $counts, 'samples' => $samples, 'records' => $records, 'stats' => $stats, 'aborted' => true, 'abortPubId' => $pubId, 'signature' => md5(implode('|', $sigParts)));
+                    return array('counts' => $counts, 'samples' => $samples, 'records' => $records, 'stats' => $stats, 'old' => $old, 'aborted' => true, 'abortPubId' => $pubId, 'signature' => md5(implode('|', $sigParts)));
                 }
                 $counts['changed']++;
             }
         }
 
-        return array('counts' => $counts, 'samples' => $samples, 'records' => $records, 'stats' => $stats, 'aborted' => false, 'abortPubId' => null, 'signature' => md5(implode('|', $sigParts)));
+        return array('counts' => $counts, 'samples' => $samples, 'records' => $records, 'stats' => $stats, 'old' => $old, 'aborted' => false, 'abortPubId' => null, 'signature' => md5(implode('|', $sigParts)));
     }
 
     /**
@@ -439,6 +483,383 @@ class ArticleNumberService
             return $value;
         }
         return empty($candidate['issueId']) ? null : ((int) $candidate['issueId']) . '|' . $value;
+    }
+
+    /**
+     * Write an Article Number this plugin worked out, and mark it so Undo can remove it.
+     *
+     * @param int    $pubId
+     * @param string $value
+     */
+    public function writeDerived($pubId, $value)
+    {
+        $dao = DAORegistry::getDAO('PublicationDAO');
+        $this->setRawSetting($dao, $pubId, self::PROP_WORK_NUMBER, $value);
+        $this->setRawSetting($dao, $pubId, self::SETTING_DERIVED, '1');
+    }
+    // ------------------------------------------------------------------ //
+    //  Older articles without any number                                 //
+    // ------------------------------------------------------------------ //
+
+    /**
+     * The numbers the chosen way would give to published articles that have neither
+     * Pages nor an Article Number, oldest first, each with its own publication year.
+     * Nothing is written.
+     *
+     * @param int   $contextId
+     * @param array $old    the `old` list of processJournal()
+     * @param array $config ArticleNumberNumbering config
+     * @return array {rows:array, signature:string} each row gets `number` or `error`
+     */
+    public function planOldNumbers($contextId, array $old, $config)
+    {
+        $state = ArticleNumberNumbering::state($this->numberRows($contextId));
+        usort($old, function ($a, $b) {
+            $c = strcmp((string) $a['date'], (string) $b['date']);
+            return $c !== 0 ? $c : ($a['submissionId'] <=> $b['submissionId']);
+        });
+        $rows = array();
+        $ids = array();
+        $nums = array();
+        foreach ($old as $o) {
+            $year = $o['date'] !== '' ? (int) substr($o['date'], 0, 4) : null;
+            $res = $this->generateFor($contextId, $o['issueId'], $o['submissionId'], $config, $year, $state);
+            if (isset($res['number'])) {
+                ArticleNumberNumbering::remember($state, $res['number'], $o['issueId'] ? (int) $o['issueId'] : null);
+                $o['number'] = $res['number'];
+            } else {
+                $o['number'] = '';
+                $o['error'] = $res['error'];
+            }
+            $ids[] = $o['pubId'];
+            $nums[] = $o['pubId'] . ':' . $o['number'];
+            $rows[] = $o;
+        }
+        // The signature covers the numbers too (a random number is only fixed at approval, so ids only there).
+        return array('rows' => $rows, 'signature' => md5(implode('|', $ids) . '#' . ($config['method'] === 'random' ? '' : implode('|', $nums))));
+    }
+
+    /**
+     * Give those articles their numbers. Done under the numbering lock, and only when
+     * the list is still the one the person looked at.
+     *
+     * @param int    $contextId
+     * @param array  $old       fresh `old` list of processJournal()
+     * @param array  $config
+     * @param string $signature what the list showed
+     * @return array {error:string} or {written:int, skipped:int, rows:array}
+     */
+    public function applyOldNumbers($contextId, array $old, $config, $signature)
+    {
+        $locked = $this->lock($contextId);
+        try {
+            $plan = $this->planOldNumbers($contextId, $old, $config);
+            if ($signature === '' || $signature !== $plan['signature']) {
+                return array('error' => 'stale');
+            }
+            $written = 0;
+            $skipped = 0;
+            $done = array();
+            foreach ($plan['rows'] as $row) {
+                if ($row['number'] === '') {
+                    $skipped++;
+                    continue;
+                }
+                $this->writeDerived($row['pubId'], $row['number']);
+                $written++;
+                $done[] = $row;
+            }
+            return array('written' => $written, 'skipped' => $skipped, 'rows' => $done);
+        } finally {
+            if ($locked) {
+                $this->unlock($contextId);
+            }
+        }
+    }
+
+    /**
+     * Looks at the numbers the journal already has and, when they follow one pattern,
+     * says where to carry on. Only a suggestion; null when there is none.
+     *
+     * @param int $contextId
+     * @return array|null array('config' => array, 'last' => string, 'next' => string)
+     */
+    public function suggestContinuation($contextId, $currentMethod = null)
+    {
+        // The pattern has to show in the Article Number field itself; numbers still in
+        // Pages only move the place to carry on from.
+        $given = $this->articleNumberRows($contextId);
+        if (!$given || !ArticleNumberNumbering::suggestContinuation($this->withYears($given), $currentMethod)) {
+            return null;
+        }
+        $inPages = array_filter($this->pagesRows($contextId), function ($row) {
+            return !$row['plain'];
+        });
+        return ArticleNumberNumbering::suggestContinuation($this->withYears(array_merge($given, $inPages)), $currentMethod);
+    }
+
+    /**
+     * The rows of numberRows() in the shape suggestContinuation() reads: value and issue year.
+     *
+     * @return array each array('value' => string, 'year' => int|null)
+     */
+    private function withYears(array $rows)
+    {
+        $years = array();
+        $in = array();
+        foreach ($rows as $row) {
+            $iid = $row['issueId'];
+            if ($iid && !array_key_exists($iid, $years)) {
+                $d = $this->issueDetails($iid);
+                $years[$iid] = $d['year'];
+            }
+            $in[] = array('value' => $row['value'], 'year' => $iid ? $years[$iid] : null);
+        }
+        return $in;
+    }
+
+    // ------------------------------------------------------------------ //
+    //  Giving numbers (year and counter, running counter, ...)           //
+    // ------------------------------------------------------------------ //
+
+    /**
+     * Every number already used in the journal, with the issue of its article: the
+     * Article Numbers, and the numbers still written in Pages (see pagesRows()).
+     *
+     * @param int      $contextId
+     * @param int|null $exceptSubmissionId other versions of this article do not count against it
+     * @return array each array('value' => string, 'issueId' => int|null, 'plain' => bool)
+     */
+    public function numberRows($contextId, $exceptSubmissionId = null)
+    {
+        return array_merge($this->articleNumberRows($contextId, $exceptSubmissionId), $this->pagesRows($contextId, $exceptSubmissionId));
+    }
+
+    /**
+     * The values of the Article Number field.
+     *
+     * @return array see numberRows()
+     */
+    private function articleNumberRows($contextId, $exceptSubmissionId = null)
+    {
+        $dao = DAORegistry::getDAO('PublicationDAO');
+        $result = $dao->retrieve("SELECT wn.setting_value AS v, iss.setting_value AS i
+               FROM publication_settings wn
+               JOIN publications p ON p.publication_id = wn.publication_id
+               JOIN submissions s ON s.submission_id = p.submission_id
+               LEFT JOIN publication_settings iss ON iss.publication_id = wn.publication_id AND iss.setting_name = 'issueId' AND iss.locale = ''
+               WHERE wn.setting_name = ? AND wn.locale = '' AND wn.setting_value <> '' AND s.context_id = ? AND p.submission_id <> ?",
+            array(self::PROP_WORK_NUMBER, (int) $contextId, (int) $exceptSubmissionId));
+        $out = array();
+        foreach ($result as $row) {
+            $out[] = array('value' => (string) $row->v, 'issueId' => $row->i ? (int) $row->i : null, 'plain' => false);
+        }
+        return $out;
+    }
+
+    /**
+     * Numbers that stand in Pages and were not copied to the Article Number field yet.
+     * They are not given to another article: readers already cite those of published
+     * articles, and those of articles in progress are copied when they are published.
+     * Same rule as the Scan: no Article Number, and a Pages value it would convert.
+     * Declined submissions (status 4) do not count. A plain number ("7") may be a real page, so it is marked
+     * `plain`: not given again, but the counter does not go on from it. Page ranges and
+     * unclear values do not count.
+     *
+     * @return array see numberRows()
+     */
+    private function pagesRows($contextId, $exceptSubmissionId = null)
+    {
+        $dao = DAORegistry::getDAO('PublicationDAO');
+        $result = $dao->retrieve("SELECT pg.setting_value AS v, iss.setting_value AS i
+               FROM submissions s
+               JOIN publications p ON p.publication_id = s.current_publication_id
+               JOIN publication_settings pg ON pg.publication_id = p.publication_id AND pg.setting_name = 'pages' AND pg.locale = ''
+               LEFT JOIN publication_settings wn ON wn.publication_id = p.publication_id AND wn.setting_name = ? AND wn.locale = ''
+               LEFT JOIN publication_settings iss ON iss.publication_id = p.publication_id AND iss.setting_name = 'issueId' AND iss.locale = ''
+               WHERE s.context_id = ? AND s.submission_id <> ? AND s.status IN (1, 3, 5)
+                 AND pg.setting_value <> '' AND (wn.setting_value IS NULL OR wn.setting_value = '')",
+            array(self::PROP_WORK_NUMBER, (int) $contextId, (int) $exceptSubmissionId));
+        $out = array();
+        foreach ($result as $row) {
+            $class = self::classifyPages($row->v);
+            $plain = $class === 'manual' && self::manualReason($row->v) === 'number';
+            if ($class === 'derive' || $plain) {
+                $out[] = array('value' => trim((string) $row->v), 'issueId' => $row->i ? (int) $row->i : null, 'plain' => $plain);
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Year, volume and number of an issue.
+     *
+     * @param mixed $issueId
+     * @return array
+     */
+    public function issueDetails($issueId)
+    {
+        $none = array('year' => null, 'volume' => null, 'number' => null);
+        if (!$issueId) {
+            return $none;
+        }
+        $issue = Services::get('issue')->get((int) $issueId);
+        return $issue
+            ? array('year' => $issue->getYear() ?: null, 'volume' => $issue->getVolume(), 'number' => $issue->getNumber())
+            : $none;
+    }
+
+    /**
+     * The next number for a publication, by the journal's chosen way.
+     *
+     * @param int         $contextId
+     * @param object      $publication
+     * @param array       $config      ArticleNumberNumbering config
+     * @param int|null    $yearOverride e.g. an old article's own publication year
+     * @param array|null  $state       numbers in use (built when null); a batch passes its own
+     * @return array number / error, see ArticleNumberNumbering::next()
+     */
+    public function generate($contextId, $publication, $config, $yearOverride = null, $state = null)
+    {
+        return $this->generateFor($contextId, $publication->getData('issueId'), (int) $publication->getData('submissionId'), $config, $yearOverride, $state);
+    }
+
+    /**
+     * Same as generate(), from the issue and submission ids alone.
+     *
+     * @return array number / error, see ArticleNumberNumbering::next()
+     */
+    public function generateFor($contextId, $issueId, $submissionId, $config, $yearOverride = null, $state = null)
+    {
+        $issue = $this->issueDetails($issueId);
+        $submissionId = (int) $submissionId;
+        $context = array(
+            'year' => $yearOverride ?: ($issue['year'] ?: (int) date('Y')),
+            'issueId' => $issueId ? (int) $issueId : null,
+            'volume' => $issue['volume'],
+            'number' => $issue['number'],
+            'submissionId' => $submissionId,
+            'uniqueness' => $this->getUniquenessScope($contextId),
+        );
+        if ($state === null) {
+            $state = ArticleNumberNumbering::state($this->numberRows($contextId, $submissionId));
+        }
+        return ArticleNumberNumbering::next($config, $context, $state);
+    }
+
+    /**
+     * An example number for each way, worked out from this journal's own numbers.
+     *
+     * @param int   $contextId
+     * @param array $config    sub-settings (prefix, digits...) to use for every way
+     * @return array method => example string (empty when none can be shown)
+     */
+    public function examples($contextId, $config)
+    {
+        $dao = DAORegistry::getDAO('PublicationDAO');
+        $state = ArticleNumberNumbering::state($this->numberRows($contextId));
+        $latestId = null;
+        foreach ($dao->retrieve('SELECT issue_id FROM issues WHERE journal_id = ? ORDER BY date_published DESC, issue_id DESC LIMIT 1', array((int) $contextId)) as $row) {
+            $latestId = (int) $row->issue_id;
+        }
+        $details = $this->issueDetails($latestId);
+        $maxSubmission = 0;
+        foreach ($dao->retrieve('SELECT MAX(submission_id) AS m FROM submissions WHERE context_id = ?', array((int) $contextId)) as $row) {
+            $maxSubmission = (int) $row->m;
+        }
+        $context = array(
+            'year' => (int) date('Y'),
+            'issueId' => $latestId,
+            'volume' => $details['volume'],
+            'number' => $details['number'],
+            'submissionId' => $maxSubmission + 1,
+            'uniqueness' => $this->getUniquenessScope($contextId),
+        );
+        $out = array();
+        foreach (ArticleNumberNumbering::METHODS as $method) {
+            if ($method === 'manual') {
+                continue;
+            }
+            $res = ArticleNumberNumbering::next(array_merge($config, array('method' => $method)), $context, $state);
+            $out[$method] = isset($res['number']) ? $res['number'] : '';
+        }
+        return $out;
+    }
+
+    /**
+     * Name of the numbering lock: short (MySQL allows 64 characters), so a long
+     * database name cannot stop it from being taken.
+     */
+    private function lockName($contextId)
+    {
+        return 'anp_' . md5((string) Config::getVar('database', 'name')) . '_' . (int) $contextId;
+    }
+
+    /**
+     * Was this article published before (so a number given now would change how it is cited)?
+     * Looks at the article's own history, not at the publication date, which an editor may
+     * type in for an article that was never published here: another version that is
+     * published, or the event log of a real publication (an unscheduling alone does not count).
+     *
+     * @param int $submissionId
+     * @param int $exceptPublicationId the publication being published now
+     * @return bool
+     */
+    public function wasPublishedBefore($submissionId, $exceptPublicationId)
+    {
+        $dao = DAORegistry::getDAO('PublicationDAO');
+        $submissionId = (int) $submissionId;
+        foreach ($dao->retrieve('SELECT COUNT(*) AS c FROM publications WHERE submission_id = ? AND publication_id <> ? AND status = 3', array($submissionId, (int) $exceptPublicationId)) as $row) {
+            if ((int) $row->c > 0) {
+                return true;
+            }
+        }
+        $published = $unpublished = $scheduled = false;
+        foreach ($dao->retrieve('SELECT event_type, message FROM event_log WHERE assoc_type = 1048585 AND assoc_id = ? AND event_type IN (268435462, 268435463)', array($submissionId)) as $e) {
+            $msg = (string) $e->message;
+            if ((int) $e->event_type === 268435463) {
+                $unpublished = true;
+            } elseif ($msg === 'publication.event.published' || $msg === 'publication.event.versionPublished') {
+                $published = true;
+            } else {
+                $scheduled = true;
+            }
+        }
+        return $published || ($unpublished && !$scheduled);
+    }
+
+    /**
+     * Hold a lock while a number is worked out and saved, so two editors who publish
+     * at the same moment cannot get the same one. MySQL / MariaDB and PostgreSQL;
+     * elsewhere the duplicate check still catches a clash.
+     *
+     * @return bool whether a lock is held
+     */
+    public function lock($contextId)
+    {
+        $dao = DAORegistry::getDAO('PublicationDAO');
+        $driver = (string) Config::getVar('database', 'driver');
+        $name = $this->lockName($contextId);
+        if (stripos($driver, 'postgres') !== false) {
+            $dao->retrieve('SELECT pg_advisory_lock(?)', array(crc32($name)));
+            return true;
+        }
+        foreach ($dao->retrieve('SELECT GET_LOCK(?, 10) AS l', array($name)) as $row) {
+            return (int) $row->l === 1;
+        }
+        return false;
+    }
+
+    public function unlock($contextId)
+    {
+        $dao = DAORegistry::getDAO('PublicationDAO');
+        $driver = (string) Config::getVar('database', 'driver');
+        $name = $this->lockName($contextId);
+        if (stripos($driver, 'postgres') !== false) {
+            $dao->retrieve('SELECT pg_advisory_unlock(?)', array(crc32($name)));
+        } else {
+            $dao->retrieve('SELECT RELEASE_LOCK(?)', array($name));
+        }
     }
 
     /**

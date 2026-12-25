@@ -2,9 +2,17 @@
 
 [English](README.md)
 
-**OJS 3.3** için genel (generic) bir eklenti. Dijital öncelikli bir **Makale Numarası**'nı
-(*elocation-id*) **sayfa aralığı alanından ayrı** bir metaveri olarak yönetir; dijital
-öncelikli dergilerin makaleleri gerçekte tanımladığı biçimde (ör. *PLoS ONE 15(4):
+## İndirme
+
+Paketi [Releases](https://github.com/ojs-services/articleNumber/releases) sayfasından indirin; *Code > Download ZIP* kurulum paketi değildir (kaynak kodudur):
+
+- OJS 3.3: `articleNumber-ojs3.3-<sürüm>.tar.gz`
+- OJS 3.4 ve 3.5: `articleNumber-ojs3.4-3.5-<sürüm>.tar.gz`
+
+OJS'te *Web Sitesi > Eklentiler > Yeni Bir Eklenti Yükle* ile kurun.
+
+**OJS 3.3** için genel (generic) bir eklenti. Sayfa aralığından **ayrı** saklanan bir
+**Makale Numarası** (*elocation-id*) ekler; yalnızca çevrimiçi yayımlanan dergilerin makaleleri gerçekte tanımladığı biçimde (ör. *PLoS ONE 15(4):
 e0231470*, *Electron. J. Combin. 27 (2020) P2.16*).
 
 OJS'te bunun için ayrı bir alan yoktur; editörler değeri `pages` alanına sıkıştırır.
@@ -21,8 +29,7 @@ kurulumlarda, varsayılan ve özel temalarda çalışır. OMP/OPS kapsam dışı
 
 - **Veri adı = `workNumber`.** Değer, PKP'nin iç çekirdek özellik adı `workNumber`
   altında `publication_settings` tablosunda saklanır (sürümlü, yayın başına).
-  Kullanıcıya görünen etiket **"Makale Numarası"**dır. Bu uyum sayesinde OJS çekirdeği
-  bir gün özelliği kendisi getirirse devir sıfır göçle yapılabilir.
+  Kullanıcıya görünen etiket **"Makale Numarası"**dır. PKP'nin kendisi de bu adı kullanır.
 - **Çekirdek salt okunur.** Eklenti yalnızca kendi `workNumber` değerini yazar.
   `pages` veya başka bir çekirdek alana dokunmaz.
 - **Dergi başına isteğe bağlı.** Özellik varsayılan olarak KAPALIDIR; her dergi ayrı
@@ -36,7 +43,7 @@ kurulumlarda, varsayılan ve özel temalarda çalışır. OMP/OPS kapsam dışı
 
 | Alan | Davranış |
 |---|---|
-| Editör arayüzü | Yayın sayı-girişi formunda (*Sayfalar*'dan sonra) kullanım yönergeli "Makale Numarası" alanı; yayımlanmış koordinatın değiştirilmesi engellenir. |
+| Editör arayüzü | Yayın sayı-girişi formunda (*Sayfalar*'dan sonra) kullanım yönergeli "Makale Numarası" alanı; yayımlanmış bir makalenin numarası değiştirilemez. |
 | Quick Submit | Aynı alan Quick Submit içe aktarma formunda da vardır. |
 | Benzersizlik | Aynı Makale Numarası bir dergide iki makaleye verilemez; yayımlanmamış makalede kayıtta engellenir; eklentinin kendisi de kullanılan bir numarayı yazmaz (yayımda da göçte de). Kapsam dergi ayarıdır (varsayılan tüm dergi; isteğe bağlı sayı başına). |
 | Okur sayfası | Makale sayfasında "Makale Numarası: X" gösterir (temadan bağımsız); tema kendisi gösteriyorsa dergi bazında gizlenebilir. |
@@ -45,16 +52,14 @@ kurulumlarda, varsayılan ve özel temalarda çalışır. OMP/OPS kapsam dışı
 | JATS | `<fpage>/<lpage>` yerine `<elocation-id>` yazar (JATS4R uyumlu). |
 | Atıf | Paketle gelen CSL stillerinde stile duyarlı eşleme (ör. APA "Article e298"); bkz. *Bilinen davranışlar ve sınırlar*. |
 | Göç | Sayfa alanına gömülü numaralardan `workNumber` doldurur: ayar panelinden (bu dergi) ya da komut satırı aracıyla (bir/tüm dergiler). Yalnızca türetir; `pages` asla yazılmaz. |
-| Üreteç | İsteğe bağlı, dergi başına, varsayılan kapalı: kullanımda olmayan sıradaki numarayı önerir. |
+| Numaralama | Numaranın nasıl verileceğini seçersiniz: elle (varsayılan), yıl ve sıra, kesintisiz sıra, OJS gönderi numarası, rastgele ya da kendi biçiminiz. Alanın yanında *Numara ver* düğmesi bulunur. |
 | Diller | İngilizce, Türkçe, İspanyolca. Başka bir arayüz dilinde eklenti metinleri İngilizce görünür. |
 
 ## Durum
 
 OJS 3.3'te özellik tamam ve doğrulandı. Eklenti bağımsız bir yayın öncesi güvenlik ve
 uyumluluk incelemesinden geçti (Kritik/Yüksek bulgu yok; PHP 7.4 / 8.1 temiz; çekirdek
-dosyalarda değişiklik yok; dışa aktarım eklentisi çatalı yok). Test matrisi için
-[docs/QA-MATRIX.md](docs/QA-MATRIX.md), tasarım gerekçesi için
-[docs/TECHNICAL-NARRATIVE.md](docs/TECHNICAL-NARRATIVE.md) dosyalarına bakın.
+dosyalarda değişiklik yok; dışa aktarım eklentisi çatalı yok).
 
 ## Göç
 
@@ -97,7 +102,7 @@ ve web isteği zaman aşımına tabi olmayan bu komuta yönlendirir. Paneldeki *
 
 - **Makale Numarası alanını etkinleştir** — dergi başına ana anahtar (varsayılan kapalı).
 - **Makale ayrıntı bloğunda göster** — varsayılan açık; etkin tema Makale Numarasını
-  kendisi gösteriyorsa (Atlas, Nivo, Axis, JournalPlus ya da bunu bildiren bir tema) kapalı
+  kendisi gösteriyorsa kapalı
   başlar, böylece numara iki kez görünmez; ayar penceresi bunu belirtir. Siz açar ya da
   kapatırsanız seçiminiz korunur. Yalnızca eklentinin sayfadaki öğesini etkiler; dışa
   aktarımı ve atıfı etkilemez.
@@ -105,18 +110,17 @@ ve web isteği zaman aşımına tabi olmayan bu komuta yönlendirir. Paneldeki *
 - **Benzersizlik kapsamı** — *tüm dergi* (varsayılan, önerilen) her Makale Numarasının
   dergi genelinde benzersiz olmasını ister (sürekli yayın / PLoS modeli); *sayı başına*
   yalnızca aynı sayı içinde benzersizlik arar (cilt/sayı içinde numaralandıran dergiler için).
-- **Makale Numarası Üreteci** (isteğe bağlı, varsayılan kapalı) — yeni, yayımlanmamış
-  makaleler için sıradaki numarayı önerir.
-- **Şablon** — öneri deseni: `{:04d}` sıfırla doldurulmuş sayaçtır (`e{:04d}` → e0001),
-  `{n}` düz sayaçtır. Öneri alanı hiçbir zaman kısıtlamaz; editör istediği değeri
-  yazabilir (ör. `P2.16`).
+- **Makale numarası nasıl verilsin?** — tek bir soru. *Elle yazarım* (varsayılan): numarayı eskisi gibi editör yazar. *Yıl ve sıra* (`e2601`, `e2602`, …; sıra her yıl baştan başlar; 2 ya da 3 hane). *Kesintisiz sıra* (`e1`, `e2`, … ya da `e0001`; istenirse başlangıç numarası). *OJS gönderi numarası* (`e1234`). *Rastgele* (`e4827`; 4 hane, boş 4 haneli numaralar azalınca 5 hane ve yöneticiye bildirilir). *Kendi biçimim*, *Gelişmiş* bölümünde: yıl, cilt, sayı ve sıra parçalarına tıklayarak kurulur; sıra her sayıda, her yıl ya da hiç baştan başlayabilir. Rakamların önündeki harf (`e`) değiştirilebilir ya da boş bırakılabilir. Her yöntemin yanında, derginizin kendi numaralarından hesaplanmış sıradaki numara görünür. Tek zorunlu kural: kullanılmış bir numara yeniden verilmez; sıra size kalmıştır.
+- **Numara ver** — *Elle yazarım* dışında bir yöntem seçildiğinde, numarası boş ve yayımlanmamış bir makalede *Makale Numarası* alanının yanında *Numara ver* düğmesi çıkar. Numara alana yazılır, editör değiştirebilir, *Kaydet* korur. Makale yayımlanırken ya da yayıma planlanırken numara hâlâ boşsa önce *Sayfalar*'a yazılmış numara kullanılır (eskisi gibi), gerçek bir sayfa aralığı varsa numara verilmez, aksi halde seçilen yöntem verir. Bu son adım kapatılabilir. Yayımlanmış numara değişmez, yeni sürüm numarayı korur.
+- **Kendi numaralandırmanızı sürdürün** — göç bölümündeki *Tara*, elinizdeki numaralara bakar; tek bir düzen izliyorlarsa sonuncudan sürdürmeyi önerir (yalnızca öneri; kaydedene kadar hiçbir şey değişmez).
+- **Eski makaleler için numara** — göç bölümünde “7” gibi düz sayılar siz işaretledikten sonra kopyalanır (tek tek ya da hepsi birden; başlangıçta hiçbiri işaretli değildir). Ne numarası ne de *Sayfalar* değeri olan yayımlanmış makalelere ayrı, kapalı bir bölümden numara verilebilir: önce listeyi görürsünüz (en eskiden başlar, her biri kendi yayın yılıyla), sonra onaylarsınız, *Geri Al* hepsini kaldırır. Atıfları değişir; varsa Crossref DOI kaydı yeniden gönderilmelidir, eklenti göndermez.
 
 ## Kullanım
 
 1. Bir makalenin **Yayın → Sayı** sekmesinde, *Sayfalar*'ın altındaki alana Makale
-   Numarasını yazın. *Sayfalar*'ı boş bırakın: makale numarası varken yetkili koordinat o
-   olur; ikisi de doluysa Crossref, JATS ve Google Scholar Makale Numarasını kullanır; DOAJ, PubMed ve diğer dışa aktarımlar Sayfalar alanını kullanır.
-2. Makale **yayımlandıktan** sonra Makale Numarası kilitlenir (yatırılmış bir koordinatı
+   Numarasını yazın. *Sayfalar*'ı boş bırakın: makale numarası varken makalenin yeri onunla
+   gösterilir; ikisi de doluysa Crossref, JATS ve Google Scholar Makale Numarasını kullanır; DOAJ, PubMed ve diğer dışa aktarımlar Sayfalar alanını kullanır.
+2. Makale **yayımlandıktan** sonra Makale Numarası kilitlenir (yayımlanmış bir numarayı
    değiştirmek atıf/indeks eşleşmelerini bozar). Yayımlanmış makaleleri doldurmak için göç
    aracını kullanın.
 
@@ -145,9 +149,8 @@ Tam kılavuz için [docs/THEME-INTEGRATION.md](docs/THEME-INTEGRATION.md) dosyas
 3. **JATS köprüsü** bir JATS üreticisi gerektirir (ör. `jatsTemplate` eklentisi ya da bir
    FullTextCreator). Kanca standarttır (`OAIMetadataFormat_JATS::findJats`); üretici yoksa
    düzeltilecek JATS de yoktur.
-4. **Üreteç sıradaki numarayı alana doldurmaz**, alanın yardım metninde **önerir**; çünkü
-   OJS alanın reaktif değerini yayından yeniden eşitler. Öneri serbest bir metin kalır.
-5. **Yayımlanmış koordinatın değişmezliği:** form, yayımlanmış bir makalenin Makale
+4. **Numara alana yalnızca *Numara ver*'e tıkladığınızda yazılır** (ya da makale boş numarayla yayımlanırken): OJS alanın kendi değerini yayımla eşitlediğinden eklenti alanı arkanızdan doldurmaz.
+5. **Yayımlanmış numaranın değişmezliği:** form, yayımlanmış bir makalenin Makale
    Numarasının değiştirilmesini ya da eklenmesini engeller. Eski yayımlanmış içeriği doğru
    alana taşımak için (yalnızca `pages` gerçekten vekil bir numara taşıyorsa) formu değil
    göç aracını kullanın. Araç ne değeri ne de `pages`'i değiştirir ve Crossref'e **otomatik
@@ -156,7 +159,7 @@ Tam kılavuz için [docs/THEME-INTEGRATION.md](docs/THEME-INTEGRATION.md) dosyas
    (ör. `245-260`) hiçbir zaman otomatik aday olmaz; geri alma yalnızca aracın kendi
    türettiği değerleri siler.
 7. **"Makale ayrıntı bloğunda göster"** ayarı: teması Makale Numarasını kendisi basan
-   dergiler (Nivo/Atlas/Axis) çift gösterimi önlemek için bunu kapatabilir (aksi halde numara
+   dergiler çift gösterimi önlemek için bunu kapatabilir (aksi halde numara
    iki kez görünür). Yalnızca eklentinin sayfadaki kartını etkiler; dışa aktarımı, atıfı ya
    da Google Scholar düzeltmesini **etkilemez**.
 8. **ABNT, Harvard ve IEEE Makale Numarasını "p." (sayfa) diye etiketler**, örn. "p. e0500".

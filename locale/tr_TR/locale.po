@@ -16,7 +16,7 @@ msgid "plugins.generic.articleNumber.name"
 msgstr "Makale Numarası Eklentisi"
 
 msgid "plugins.generic.articleNumber.description"
-msgstr "Dijital-öncelikli dergiler için \"Makale Numarası\"nı (elocation-id), sayfa aralığı alanından ayrı bir metadata olarak yönetir — Crossref, JATS/PMC ve Google Scholar ile uyumlu ve gelecekte OJS çekirdeğine sıfır-taşımayla devredilebilecek şekilde PKP'nin çekirdek alan adıyla hizalıdır."
+msgstr "Sayfa numarası yerine makale numarası kullanan dergiler için ayrı bir Makale Numarası alanı ekler; numarayı makale sayfasına, atıflara, Crossref ve Google Scholar bilgisine taşır."
 
 # Settings ---------------------------------------------------------------
 
@@ -33,13 +33,13 @@ msgid "plugins.generic.articleNumber.settings.showInDetails"
 msgstr "Makale detayında makale bilgisi bloğunda makale numarasını göster"
 
 msgid "plugins.generic.articleNumber.settings.showInDetails.description"
-msgstr "Temanız makale numarası eklentisini doğrudan destekliyorsa (Nivo, Atlas, Axis gibi) bu özelliği pasif yapabilirsiniz; böylece numara iki kez gösterilmez. Bu yalnızca eklentinin makale sayfasındaki kendi gösterimini etkiler — export, atıf ve Google Scholar düzeltmesini değiştirmez."
+msgstr "Temanız numarayı kendisi gösteriyorsa bu özelliği kapatabilirsiniz; böylece numara iki kez gösterilmez. Bu yalnızca eklentinin makale sayfasındaki kendi gösterimini etkiler; dışa aktarımı, atıfı ve Google Scholar düzeltmesini değiştirmez."
 
 msgid "plugins.generic.articleNumber.settings.showInToc"
 msgstr "Makale Numarasını sayı içindekiler listesinde göster"
 
 msgid "plugins.generic.articleNumber.settings.showInToc.description"
-msgstr "Sayı içindekiler sayfasında her makalenin girişinde, normalde sayfa numarasının çıktığı yerde Makale Numarasını gösterir (sayfa aralığı olmayan dijital-öncelikli dergiler için yararlıdır). Temanız bunu kendisi basıyorsa ya da listede görünmesini istemiyorsanız kapatın. Yalnızca içindekiler gösterimini etkiler."
+msgstr "Sayı içindekiler sayfasında her makalenin girişinde, normalde sayfa numarasının çıktığı yerde Makale Numarasını gösterir (sayfa aralığı olmayan, yalnızca çevrimiçi yayımlanan dergiler için yararlıdır). Temanız bunu kendisi basıyorsa ya da listede görünmesini istemiyorsanız kapatın. Yalnızca içindekiler gösterimini etkiler."
 
 # Editor metadata field --------------------------------------------------
 
@@ -47,27 +47,12 @@ msgid "plugins.generic.articleNumber.field.label"
 msgstr "Makale Numarası"
 
 msgid "plugins.generic.articleNumber.field.description"
-msgstr "Bu makalenin dijital-öncelikli konum tanımlayıcısı (elocation-id) — ör. e0231470 veya P2.16. Bunu sayfa aralığı <strong>yerine</strong> kullanın: bir Makale Numarası girildiğinde yetkili koordinat o olur ve Sayfalar alanını boş bırakmalısınız. Sayfalar alanını yalnızca gerçek bir basılı sayfa aralığı olan makaleler için kullanın. İkisi de doluysa Crossref, JATS ve Google Scholar Makale Numarasını kullanır; DOAJ, PubMed ve diğer dışa aktarımlar Sayfalar alanını kullanır."
+msgstr "Sayfa aralığı yerine kullanılır (ör. e2601). Numara varsa Sayfalar alanını boş bırakın."
 
 msgid "plugins.generic.articleNumber.citation.articleLabel"
 msgstr "Makale"
 
 # Generator -----------------------------------------------------------
-
-msgid "plugins.generic.articleNumber.settings.generator.title"
-msgstr "Makale Numarası Üreteci (opsiyonel)"
-
-msgid "plugins.generic.articleNumber.settings.generator.enabled"
-msgstr "Yeni, yayımlanmamış makaleler için sıralı bir Makale Numarası öner"
-
-msgid "plugins.generic.articleNumber.settings.generator.template"
-msgstr "Şablon"
-
-msgid "plugins.generic.articleNumber.settings.generator.template.description"
-msgstr "Önerilen numara için desen. Sıfır-dolgulu sayaç için {:04d} kullanın (ör. e{:04d} → e0001) ya da düz sayaç için {n}. Öneri düzenlenebilir — alanı asla kısıtlamaz ve sayaç dergi+sayı kapsamında ilerler. Varsayılan: e{:04d}."
-
-msgid "plugins.generic.articleNumber.generator.suggested"
-msgstr "Önerilen sıradaki Makale Numarası: <strong>{$number}</strong> — kullanmak için yukarıdaki alana yazın."
 
 # Uniqueness --------------------------------------------------------
 
@@ -81,7 +66,7 @@ msgid "plugins.generic.articleNumber.settings.uniqueness.issue"
 msgstr "Yalnızca her sayı içinde benzersiz"
 
 msgid "plugins.generic.articleNumber.settings.uniqueness.description"
-msgstr "Bir Makale Numarasının tüm dergide mi (PLoS ve benzeri dergilerin kullandığı sürekli-yayın modeli — önerilen) yoksa yalnızca her sayı içinde mi (numaralandırmayı her sayıda yeniden başlatan dergiler için) benzersiz olması gerektiğini seçin. Yayımlanmamış bir makalede çakışan numara kaydı engellenir; yayımlanmış makaleler bundan etkilenmez."
+msgstr "Bir Makale Numarasının tüm dergide mi (PLoS ve benzeri dergilerin kullandığı sürekli yayın modeli, önerilen) yoksa yalnızca her sayı içinde mi (numaralandırmayı her sayıda yeniden başlatan dergiler için) benzersiz olması gerektiğini seçin. Yayımlanmamış bir makalede çakışan numara kaydı engellenir; yayımlanmış makaleler bundan etkilenmez."
 
 msgid "plugins.generic.articleNumber.uniqueness.error"
 msgstr "Bu Makale Numarası bu dergide başka bir makalede zaten kullanılıyor. Her makalenin benzersiz bir Makale Numarası olmalıdır."
@@ -95,10 +80,10 @@ msgid "plugins.generic.articleNumber.migrate.title"
 msgstr "Eski sayfa numaralarını Makale Numarasına dönüştür (yalnız bu dergi)"
 
 msgid "plugins.generic.articleNumber.migrate.intro"
-msgstr "Bazı dergiler, makale numaralarını (örneğin e0231470 gibi) geçmişte ayrı bir alan olmadığı için \"Sayfalar\" kutusuna yazmak zorunda kaldı. Bu araç onları bulup doğru yere — Makale Numarası alanına — kopyalar. \"Sayfalar\" alanınıza ASLA dokunmaz (değer olduğu gibi kalır), değeri değiştirmez (bulduğu numarayı aynen kopyalar), yalnızca bu dergiyi etkiler ve istediğiniz zaman geri alabilirsiniz. Nasıl çalışır: 1. \"Tara\" neyin dönüştürüleceğini gösterir, hiçbir şeyi değiştirmez. 2. Listeyi inceleyin. 3. \"Uygula\" yalnız Tara'da gördüğünüz numaraları Makale Numarası alanına kopyalar. 4. \"Geri Al\" bu aracın kopyaladığı numaraları kaldırır (elle girdikleriniz korunur)."
+msgstr "Bazı dergiler, makale numaralarını (örneğin e0231470 gibi) geçmişte ayrı bir alan olmadığı için \"Sayfalar\" kutusuna yazmak zorunda kaldı. Bu araç onları bulup doğru yere, yani Makale Numarası alanına kopyalar. \"Sayfalar\" alanınıza ASLA dokunmaz (değer olduğu gibi kalır), değeri değiştirmez (bulduğu numarayı aynen kopyalar), yalnızca bu dergiyi etkiler ve istediğiniz zaman geri alabilirsiniz. Nasıl çalışır: 1. \"Tara\" neyin dönüştürüleceğini gösterir, hiçbir şeyi değiştirmez. 2. Listeyi inceleyin. 3. \"Uygula\" yalnız Tara'da gördüğünüz numaraları Makale Numarası alanına kopyalar. 4. \"Geri Al\" bu aracın kopyaladığı numaraları kaldırır (elle girdikleriniz korunur). “7” gibi düz sayılar siz işaretlemeden kopyalanmaz; hiç numarası olmayan eski makalelere aşağıdan numara verilebilir."
 
 msgid "plugins.generic.articleNumber.migrate.enableFirst"
-msgstr "Daha önce makale numaralarını Sayfalar alanına mı yazdınız? Yukarıdan bu dergi için Makale Numarası alanını etkinleştirin, Kaydet'e tıklayın, sonra bu pencereyi yeniden açın — o eski sayfa numaralarını Makale Numarasına dönüştürme bölümü burada görünecek."
+msgstr "Daha önce makale numaralarını Sayfalar alanına mı yazdınız? Yukarıdan bu dergi için Makale Numarası alanını etkinleştirin, Kaydet'e tıklayın, sonra bu pencereyi yeniden açın. O eski sayfa numaralarını Makale Numarasına dönüştürme bölümü burada görünecek."
 
 msgid "plugins.generic.articleNumber.migrate.threshold.label"
 msgstr "Bu ekrandan dönüştürme sınırı (makale sayısı)"
@@ -140,22 +125,22 @@ msgid "plugins.generic.articleNumber.migrate.apply.confirm"
 msgstr "Bu işlem bu dergideki %n% makalenin numarasını Makale Numarası alanına kopyalayacak. Sayfa numaralarınız DEĞİŞMEZ ve geri alınabilir. Devam edilsin mi?"
 
 msgid "plugins.generic.articleNumber.migrate.apply.done"
-msgstr "Tamam — %n% makalenin numarası kopyalandı. Sayfalar alanı değiştirilmedi."
+msgstr "Tamam: %n% makalenin numarası kopyalandı. Sayfalar alanı değiştirilmedi."
 
 msgid "plugins.generic.articleNumber.migrate.apply.stale"
 msgstr "Son taramanızdan bu yana veriler değişti, bu yüzden hiçbir şey kopyalanmadı. Lütfen tekrar Tarayıp listeyi inceleyin, sonra Uygulayın."
 
 msgid "plugins.generic.articleNumber.migrate.apply.nothing"
-msgstr "Kopyalanacak bir şey yok — dönüştürülecek makale kalmadı."
+msgstr "Kopyalanacak bir şey yok: dönüştürülecek makale kalmadı."
 
 msgid "plugins.generic.articleNumber.migrate.apply.aborted"
-msgstr "Durduruldu: kopyalama sırasında bir sayfa değeri beklenmedik şekilde değişti (#%id%). Başka hiçbir şey yazılmadı — lütfen inceleyin."
+msgstr "Durduruldu: kopyalama sırasında bir sayfa değeri beklenmedik şekilde değişti (#%id%). Başka hiçbir şey yazılmadı: lütfen inceleyin."
 
 msgid "plugins.generic.articleNumber.migrate.rollback.confirm"
 msgstr "Bu işlem YALNIZCA bu aracın kopyaladığı Makale Numaralarını kaldırır. Elle girdiğiniz Makale Numaraları korunur. Devam edilsin mi?"
 
 msgid "plugins.generic.articleNumber.migrate.rollback.done"
-msgstr "Geri alındı — %n% makalenin kopyalanmış numarası kaldırıldı."
+msgstr "Geri alındı: %n% makalenin kopyalanmış numarası kaldırıldı."
 
 msgid "plugins.generic.articleNumber.migrate.examples"
 msgstr "Örnekler:"
@@ -173,7 +158,7 @@ msgid "plugins.generic.articleNumber.migrate.error.disabled"
 msgstr "Önce bu dergi için Makale Numarası özelliğini etkinleştirin."
 
 msgid "plugins.generic.articleNumber.field.error.published"
-msgstr "Bu makale yayımlanmış durumda; bu yüzden Makale Numarası değiştirilemez — yayımlanmış koordinat kalıcıdır ve değiştirilmesi atıf ve indeksleme eşleşmelerini bozar. Yayımlanmış makalelere sonradan Makale Numarası eklemek için eklentinin geçiş (migration) aracını kullanın."
+msgstr "Bu makale yayımlanmış durumda; bu yüzden Makale Numarası değiştirilemez. Yayımlanmış numara kalıcıdır; değiştirilmesi atıf ve indeks eşleşmelerini bozar. Yayımlanmış makalelere sonradan numara eklemek için eklentinin ayarlarındaki eski makale araçlarını kullanın."
 
 msgid "plugins.generic.articleNumber.migrate.scan.articles"
 msgstr "Bu dergide %a% makale var: %p% yayımlanmış ya da zamanlanmış, %o% devam eden ya da reddedilmiş."
@@ -185,7 +170,7 @@ msgid "plugins.generic.articleNumber.migrate.manual.title"
 msgstr "%m% değer elle kontrol gerektiriyor. Bunlar DÖNÜŞTÜRÜLMEYECEK:"
 
 msgid "plugins.generic.articleNumber.migrate.manual.col.id"
-msgstr "Yayın no"
+msgstr "Kimlik"
 
 msgid "plugins.generic.articleNumber.migrate.manual.col.issue"
 msgstr "Sayı"
@@ -224,10 +209,10 @@ msgid "plugins.generic.articleNumber.settings.showInDetails.themeNote"
 msgstr "Etkin temanız Makale Numarasını zaten kendisi gösteriyor; bu yüzden bu seçenek varsayılan olarak kapalıdır. Eklentinin kendi öğesini de istiyorsanız açın."
 
 msgid "plugins.generic.articleNumber.settings.deriveOnPublish"
-msgstr "Makale yayımlanırken numarayı sayfa değerinden türet"
+msgstr "Makale yayımlanırken Sayfalar'daki numarayı kullan"
 
 msgid "plugins.generic.articleNumber.settings.deriveOnPublish.description"
-msgstr "Bir makale Makale Numarası olmadan yayımlandığında ya da zamanlandığında ve Sayfalar değeri bir makale numarasına benziyorsa (örneğin e0231470), bu değer Makale Numarası alanına kopyalanır. Gerçek sayfa aralıklarına ve belirsiz değerlere dokunulmaz, elle girilmiş numara hiçbir zaman ezilmez ve Sayfalar alanı değişmez. Başka bir makalenin kullandığı numara yazılmaz: yayım penceresinde ve Makale Numarası alanının altında uyarılırsınız, Tarama da onu elle kontrol listesine alır."
+msgstr "Sayfalar alanında e2601 gibi bir makale numarası varsa, makale yayımlanırken ya da yayıma planlanırken Makale Numarası alanına kopyalanır. Gerçek sayfa aralıklarına ve elle girilmiş numaralara dokunulmaz."
 
 msgid "plugins.generic.articleNumber.migrate.scan.unpublished"
 msgstr "%u% makale yayımlanmamış (devam eden ya da reddedilmiş) olduğu için atlandı. Makale yayımlandığında Sayfalar değeri başka makalenin kullanmadığı bir makale numarasına benziyorsa numara kendiliğinden yazılır; değilse numarayı yayımdan önce Sayı formuna yazın."
@@ -247,3 +232,243 @@ msgstr "Yayımda Makale Numarası yazılmadı: Sayfalar alanındaki “{$value}�
 
 msgid "plugins.generic.articleNumber.migrate.reason.duplicate"
 msgstr "#%id% numaralı gönderiyle aynı numara: iki kez yazılmaz"
+
+# How article numbers are given ---------------------------------
+msgid "plugins.generic.articleNumber.numbering.title"
+msgstr "Makale numarası nasıl verilsin?"
+
+msgid "plugins.generic.articleNumber.numbering.intro"
+msgstr "Bir yol seçin. Editör makalede “Numara ver” düğmesine tıklar; boş kalırsa numara yayımlanırken verilir. Kullanılmış bir numara yeniden verilmez."
+
+msgid "plugins.generic.articleNumber.numbering.next"
+msgstr "Sıradaki:"
+
+msgid "plugins.generic.articleNumber.numbering.example"
+msgstr "Örnek:"
+
+msgid "plugins.generic.articleNumber.numbering.advanced"
+msgstr "Gelişmiş"
+
+msgid "plugins.generic.articleNumber.numbering.auto"
+msgstr "Makale yayımlanırken ya da yayıma planlanırken numarası hâlâ boşsa kendiliğinden ver"
+
+msgid "plugins.generic.articleNumber.numbering.auto.help"
+msgstr "Sayfalar'da gerçek bir sayfa aralığı varsa numara verilmez."
+
+msgid "plugins.generic.articleNumber.numbering.auto.help.pages"
+msgstr "Önce Sayfalar alanına yazılmış numara kullanılır."
+
+msgid "plugins.generic.articleNumber.numbering.randomUpgraded"
+msgstr "4 rakamlı boş rastgele numaralar azalıyor; yeni rastgele numaralar artık 5 rakamlı."
+
+msgid "plugins.generic.articleNumber.method.manual"
+msgstr "Elle yazarım"
+
+msgid "plugins.generic.articleNumber.method.manual.help"
+msgstr "Her numarayı editör kendisi yazar; “Numara ver” düğmesi yoktur, kendiliğinden numara da verilmez. Başka bir yol seçene kadar böyle çalışır."
+
+msgid "plugins.generic.articleNumber.method.yearSeq"
+msgstr "Yıl ve sıra"
+
+msgid "plugins.generic.articleNumber.method.yearSeq.help"
+msgstr "Yıl, ardından her yıl baştan başlayan bir sıra."
+
+msgid "plugins.generic.articleNumber.method.continuous"
+msgstr "Kesintisiz sıra"
+
+msgid "plugins.generic.articleNumber.method.continuous.help"
+msgstr "Hiç baştan başlamaz; son numaranızdan devam eder."
+
+msgid "plugins.generic.articleNumber.method.submissionId"
+msgstr "OJS gönderi numarası"
+
+msgid "plugins.generic.articleNumber.method.submissionId.help"
+msgstr "OJS’in gönderiye verdiği numara. Numaralar arasında boşluk olabilir."
+
+msgid "plugins.generic.articleNumber.method.random"
+msgstr "Rastgele"
+
+msgid "plugins.generic.articleNumber.method.random.help"
+msgstr "Başka hiçbir makalede olmayan rastgele bir numara."
+
+msgid "plugins.generic.articleNumber.method.custom"
+msgstr "Kendi biçimim"
+
+msgid "plugins.generic.articleNumber.method.custom.help"
+msgstr "Numarayı yıl, cilt, sayı ve bir sıradan kendiniz oluşturun."
+
+msgid "plugins.generic.articleNumber.option.prefix"
+msgstr "Rakamların önündeki harf"
+
+msgid "plugins.generic.articleNumber.option.prefix.help"
+msgstr "Varsayılan “e”. Boş bırakırsanız harf olmaz."
+
+msgid "plugins.generic.articleNumber.option.counterDigits"
+msgstr "Sıra kaç haneli olsun?"
+
+msgid "plugins.generic.articleNumber.option.noPadding"
+msgstr "başında sıfır yok"
+
+msgid "plugins.generic.articleNumber.option.firstNumber"
+msgstr "İlk numara"
+
+msgid "plugins.generic.articleNumber.custom.format"
+msgstr "Biçim"
+
+msgid "plugins.generic.articleNumber.custom.format.help"
+msgstr "Bir parçaya tıklayarak ekleyin. Yazdığınız başka her şey olduğu gibi kalır."
+
+msgid "plugins.generic.articleNumber.custom.token.year"
+msgstr "Yıl (2026)"
+
+msgid "plugins.generic.articleNumber.custom.token.year2"
+msgstr "Yıl (26)"
+
+msgid "plugins.generic.articleNumber.custom.token.volume"
+msgstr "Cilt"
+
+msgid "plugins.generic.articleNumber.custom.token.issue"
+msgstr "Sayı"
+
+msgid "plugins.generic.articleNumber.custom.token.counter"
+msgstr "Sıra"
+
+msgid "plugins.generic.articleNumber.custom.reset"
+msgstr "Sıra yeniden başlar"
+
+msgid "plugins.generic.articleNumber.custom.reset.issue"
+msgstr "her sayıda"
+
+msgid "plugins.generic.articleNumber.custom.reset.year"
+msgstr "her yıl"
+
+msgid "plugins.generic.articleNumber.custom.reset.never"
+msgstr "hiç"
+
+msgid "plugins.generic.articleNumber.assign.button"
+msgstr "Numara ver"
+
+msgid "plugins.generic.articleNumber.assign.note.randomFiveDigits"
+msgstr "4 rakamlı boş numaralar azalıyor: bu numara 5 rakamlı."
+
+msgid "plugins.generic.articleNumber.assign.notice.failed"
+msgstr "#{$submissionId} numaralı gönderiye Makale Numarası verilemedi: {$reason}"
+
+msgid "plugins.generic.articleNumber.assign.error.manual"
+msgstr "Bu dergide numaralar elle yazılır."
+
+msgid "plugins.generic.articleNumber.assign.error.idTaken"
+msgstr "Gönderi numarası başka bir makalede zaten kullanılıyor. Numarayı elle yazın."
+
+msgid "plugins.generic.articleNumber.assign.error.randomFull"
+msgstr "Boş rastgele numara bulunamadı. Numarayı elle yazın."
+
+msgid "plugins.generic.articleNumber.assign.error.needIssue"
+msgstr "Önce makaleyi bir sayıya atayın: seçilen biçim cildi ya da sayıyı kullanıyor."
+
+msgid "plugins.generic.articleNumber.assign.error.customTaken"
+msgstr "Bu numara zaten kullanılıyor. Biçiminize bir sıra ekleyin."
+
+msgid "plugins.generic.articleNumber.assign.error.disabled"
+msgstr "Makale Numarası alanı bu dergide etkin değil."
+
+msgid "plugins.generic.articleNumber.assign.error.notFound"
+msgstr "Makale bulunamadı."
+
+msgid "plugins.generic.articleNumber.assign.error.published"
+msgstr "Yayımlanmış makalenin numarası değiştirilemez."
+
+msgid "plugins.generic.articleNumber.assign.error.hasNumber"
+msgstr "Bu makalenin zaten bir numarası var."
+
+# Older articles ---------------------------------------------
+msgid "plugins.generic.articleNumber.migrate.sample.convert"
+msgstr "Makale %id%: Sayfalar '%pages%' → Makale Numarası '%value%'"
+
+msgid "plugins.generic.articleNumber.migrate.sample.removed"
+msgstr "Makale %id%: Makale Numarası '%removed%' kaldırıldı"
+
+msgid "plugins.generic.articleNumber.migrate.plain.title"
+msgstr "“7” ya da “12” gibi düz sayılar sayfa numarası da olabilir, makale numarası da; bu yüzden sizin yerinize seçilmez. Makale Numarası olanları işaretleyin:"
+
+msgid "plugins.generic.articleNumber.migrate.plain.all"
+msgstr "Bunların hepsi makale numarası"
+
+msgid "plugins.generic.articleNumber.migrate.plain.col"
+msgstr "Makale Numarası mı?"
+
+msgid "plugins.generic.articleNumber.migrate.plain.hint"
+msgstr "Siz işaretlemedikçe hiçbiri işaretli değildir. Uygula işaretli numaraları kopyalar; Geri Al onları tekrar kaldırır."
+
+msgid "plugins.generic.articleNumber.migrate.old.title"
+msgstr "Hiç numarası olmayan eski makalelere numara ver"
+
+msgid "plugins.generic.articleNumber.migrate.old.intro"
+msgstr "%n% yayımlanmış makalenin ne Makale Numarası ne de Sayfalar değeri var. Bunlara yukarıda seçilen yöntemle, en eskiden başlayarak ve her biri kendi yayın yılıyla numara verilebilir. Dikkat: bu makalelerin atıfları değişir; Crossref DOI kayıtları varsa o kayıt yeniden gönderilmelidir (eklenti bunu göndermez). Önce listeye bakın; onaylamadıkça hiçbir şey yazılmaz. Geri Al bu numaraları tekrar kaldırır."
+
+msgid "plugins.generic.articleNumber.migrate.old.list"
+msgstr "Listeyi göster"
+
+msgid "plugins.generic.articleNumber.migrate.old.col.date"
+msgstr "Yayın tarihi"
+
+msgid "plugins.generic.articleNumber.migrate.old.col.number"
+msgstr "Alacağı numara"
+
+msgid "plugins.generic.articleNumber.migrate.old.random"
+msgstr "Seçili yöntem “Rastgele”; bunlar yalnızca örnektir, gerçek numaralar onayladığınızda çekilir."
+
+msgid "plugins.generic.articleNumber.migrate.old.manual"
+msgstr "Önce yukarıdan bir numara verme yöntemi seçin, Kaydedin, sonra buraya dönün."
+
+msgid "plugins.generic.articleNumber.migrate.old.apply"
+msgstr "Bu numaraları ver"
+
+msgid "plugins.generic.articleNumber.migrate.old.confirm"
+msgstr "%n% eski makaleye numara verilecek. Atıfları değişir; varsa Crossref DOI kaydı yeniden gönderilmelidir. Geri Al ile geri alabilirsiniz. Devam edilsin mi?"
+
+msgid "plugins.generic.articleNumber.migrate.old.done"
+msgstr "Tamam: %n% makaleye numara verildi. %s% makaleye numara verilemedi."
+
+msgid "plugins.generic.articleNumber.migrate.old.stale"
+msgstr "Liste gösterildikten sonra makaleler değişti, bu yüzden hiçbir şey yazılmadı. Listeyi yeniden gösterin."
+
+msgid "plugins.generic.articleNumber.migrate.old.saveFirst"
+msgstr "Önce ayarı kaydedin. Bu pencerede seçtiğiniz yol henüz kaydedilmedi; liste kayıtlı olana göre hazırlanır."
+
+msgid "plugins.generic.articleNumber.migrate.old.none"
+msgstr "Numarasız eski makale yok."
+
+msgid "plugins.generic.articleNumber.migrate.continue.text"
+msgstr "Son numaranız %last%. %next% numarasından sürdürülsün mü?"
+
+msgid "plugins.generic.articleNumber.migrate.continue.button"
+msgstr "Evet, bu düzenle sürdür"
+
+msgid "plugins.generic.articleNumber.migrate.continue.done"
+msgstr "Yukarıda ayarlandı. Kontrol edin, sonra Kaydedin."
+
+msgid "plugins.generic.articleNumber.numbering.manualNote"
+msgstr "“Elle yazarım” seçiliyken “Numara ver” düğmesi yoktur ve numara kendiliğinden verilmez."
+
+msgid "plugins.generic.articleNumber.option.counterDigits.example"
+msgstr "2 haneli: 01, 3 haneli: 001."
+
+msgid "plugins.generic.articleNumber.option.counterDigits.exampleCont"
+msgstr "4 haneli: 0001, 5 haneli: 00001."
+
+msgid "plugins.generic.articleNumber.option.randomDigits"
+msgstr "Numara kaç haneli olsun?"
+
+msgid "plugins.generic.articleNumber.uniqueness.taken"
+msgstr "Bu numara başka bir makalede kullanılıyor. “Numara ver”e basın ya da başka bir numara yazın."
+
+msgid "plugins.generic.articleNumber.assign.done"
+msgstr "Numara yazıldı. Kalması için Kaydet'e basın."
+
+msgid "plugins.generic.articleNumber.assign.notice.pagesUnclear"
+msgstr "#{$submissionId} numaralı gönderiye Makale Numarası verilmedi. Sayfalar'daki “{$value}” sayfa mı, makale numarası mı belli değil. Numara vermek için makaleyi yayından ya da plandan kaldırın, Makale Numarası alanını doldurun ve yeniden yayımlayın."
+
+msgid "plugins.generic.articleNumber.assign.notice.previouslyPublished"
+msgstr "#{$submissionId} numaralı makale daha önce numarasız yayımlanmış; atfı değişmesin diye Makale Numarası kendiliğinden verilmedi. Numara eklemek için makalenin yayımını geri alın, Sayı sekmesinde \"Numara ver\"e basın ve yeniden yayımlayın."
+

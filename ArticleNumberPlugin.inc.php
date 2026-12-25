@@ -16,8 +16,7 @@
  *
  * Naming contract:
  *   - DATA is stored under PKP's internal property name `workNumber` in
- *     `publication_settings` (versioned, per-publication). This guarantees a
- *     zero-migration hand-off if/when core ships the property.
+ *     `publication_settings` (versioned, per-publication).
  *   - The user-visible LABEL is "Article Number" (localized).
  *   - This plugin's own global classes are uniquely prefixed `ArticleNumber*`
  *     so they never collide with OJS core classes.
@@ -75,6 +74,18 @@ class ArticleNumberPlugin extends GenericPlugin
      * hide flags: OJS reads a falsy stored value back as null.
      */
     public const SETTING_NO_DERIVE_ON_PUBLISH = 'noDeriveOnPublish';
+
+    /**
+     * Per-journal: how numbers are given, as JSON (see ArticleNumberNumbering::defaults()).
+     * Unset means by hand, or the old suggestion template when that was switched on.
+     */
+    public const SETTING_NUMBERING = 'numberingConfig';
+
+    /** Per-journal: do NOT give a number automatically at publication (1 = off, unset = on). */
+    public const SETTING_NO_AUTO_ASSIGN = 'noAutoAssignOnPublish';
+
+    /** Per-journal: random numbers went from 4 to 5 digits because few 4-digit ones were left (1 = yes). */
+    public const SETTING_RANDOM_UPGRADED = 'randomFiveDigits';
 
     /**
      * Themes that print the Article Number themselves, so the plugin's own item
@@ -156,13 +167,19 @@ class ArticleNumberPlugin extends GenericPlugin
         if (!$success) {
             return false;
         }
+        $this->refreshLocaleCache();
         $this->addLocaleData();
+        // The numbering rules are plain PHP used by the hooks, the settings form and the page handler alike.
+        $this->import('ArticleNumberNumbering');
 
         if ($this->getEnabled($mainContextId)) {
             // Inject the workNumber property into the publication schema at
             // runtime. The callback re-checks the per-journal opt-in and the
             // hand-off guard, so registering here unconditionally is safe.
             HookRegistry::register('Schema::get::publication', array($this, 'addWorkNumberToSchema'));
+            // The page the "Assign number" button asks for the next number, and the small script that handles the click.
+            HookRegistry::register('LoadHandler', array($this, 'loadHandler'));
+            HookRegistry::register('TemplateManager::display', array($this, 'addAssignScript'));
 
             // Publishing / scheduling: when the article has no Article Number and
             // its Pages value passes the migration's "derive" rule, write it then
@@ -242,6 +259,41 @@ class ArticleNumberPlugin extends GenericPlugin
         }
 
         return $success;
+    }
+
+    /**
+     * OJS 3.3 keeps a compiled copy of each locale file and rebuilds it only when the
+     * file is newer than the copy. Files put on the server with their packaged dates can
+     * be older than a copy made from the previous version, and the new texts would then
+     * show as ##key##. A signature of the plugin's locale files (size and date) is kept in
+     * the cache folder; when it changes, only the copies of these files are removed.
+     * A problem here is logged and never stops the page.
+     */
+    private function refreshLocaleCache()
+    {
+        try {
+            $files = (array) glob($this->getPluginPath() . '/locale/*/locale.po');
+            $signature = '';
+            foreach ($files as $file) {
+                $signature .= $file . ':' . filesize($file) . ':' . filemtime($file) . ';';
+            }
+            $signature = md5($signature);
+            import('lib.pkp.classes.cache.CacheManager');
+            $marker = CacheManager::getFileCachePath() . DIRECTORY_SEPARATOR . 'articleNumber-locale.txt';
+            if (is_file($marker) && @file_get_contents($marker) === $signature) {
+                return;
+            }
+            $cacheManager = CacheManager::getManager();
+            foreach ($files as $file) {
+                // The same cache name as in LocaleFile::_getCache().
+                $cacheManager->getFileCache('locale', md5($file), null)->flush();
+            }
+            // Removed first: a marker left by another system user (a command-line run) cannot be overwritten.
+            @unlink($marker);
+            @file_put_contents($marker, $signature, LOCK_EX);
+        } catch (Throwable $e) {
+            error_log('[articleNumber] locale cache not refreshed: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -376,29 +428,13 @@ class ArticleNumberPlugin extends GenericPlugin
 
         $description = __('plugins.generic.articleNumber.field.description');
 
-        // Optional generator. When enabled, and only for an
-        // as-yet-unnumbered, NOT-yet-published article in an assigned issue,
-        // pre-fill an editable suggestion (next sequential value in that
-        // journal+issue). The value remains a free string the editor can change
-        // or clear. Never applies to published articles; never touches `pages`.
-        // Surface the suggestion in the help text (the OJS workflow re-syncs a
-        // field's reactive value from the publication, so a pre-filled value
-        // would be overwritten — the description is the reliable, non-destructive
-        // place for a suggestion, and it keeps "suggestion" semantics: the editor
-        // chooses to enter it). Only for an unnumbered, NOT-yet-published article
-        // in an assigned issue, when the generator is enabled.
+        // "Assign number": an unpublished article with no number, in a journal that gives
+        // numbers by a chosen way. OJS removes inline scripts from a field's help text, so
+        // the button only carries its address; one small script on the page handles the click.
         $isPublished = $publication && (int) $publication->getData('status') === STATUS_PUBLISHED;
-        if (($value === null || $value === '')
-                && $publication
-                && !$isPublished
-                && $this->getSetting($contextId, self::SETTING_GENERATOR)
-                && $publication->getData('issueId')) {
-            $template = (string) ($this->getSetting($contextId, self::SETTING_TEMPLATE) ?: self::DEFAULT_TEMPLATE);
-            $next = $this->_nextNumberForIssue((int) $publication->getData('issueId'), $template);
-            $suggestion = $this->_freeSuggestion($contextId, $publication, $template, $next);
-            if ($suggestion !== null) {
-                $description .= '<br><em>' . __('plugins.generic.articleNumber.generator.suggested', array('number' => htmlspecialchars($suggestion))) . '</em>';
-            }
+        if ($publication && !$isPublished && ($value === null || $value === '')
+                && $this->getNumberingConfig($contextId)['method'] !== 'manual') {
+            $description .= '<br>' . $this->_assignButton($publication);
         }
 
         // Predictive collision notice in the help text (the hard block happens on
@@ -534,107 +570,243 @@ class ArticleNumberPlugin extends GenericPlugin
         }
     }
 
+
+
+
+
+
+    /** Looks of the "Assign number" button (OJS does not style a button inside a field's help text). */
+    private const ASSIGN_CSS = '.anpAssign{display:inline-block;margin-top:6px;padding:0 .75rem;min-height:2rem;line-height:calc(2rem - 2px);border:1px solid #006798;border-radius:3px;background:#fff;color:#006798;font-size:.875rem;font-weight:600;cursor:pointer}.anpAssign:hover,.anpAssign:focus{background:#006798;color:#fff}.anpAssign:disabled{opacity:.5;cursor:default}.anpAssignMsg{margin-left:8px;color:#555;font-size:.875rem}';
+
+    /** Click handler for the "Assign number" button (kept as small as possible). */
+    private const ASSIGN_JS = "document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.anpAssign');if(!b){return;}e.preventDefault();var f=b.closest('.pkpFormField,.anpQsField'),i=f&&f.querySelector('input'),m=b.parentNode.querySelector('.anpAssignMsg');if(!i){return;}b.disabled=true;if(m){m.textContent='';}fetch(b.getAttribute('data-anp-url'),{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){b.disabled=false;if(d.number){i.value=d.number;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));i.focus();if(m){m.textContent=d.note||'';}}else if(m){m.textContent=d.message||'';}else{alert(d.message||'');}}).catch(function(){b.disabled=false;if(m){m.textContent='?';}});});";
+
     /**
-     * The first number from $next on that no other article uses, so the generator
-     * never suggests a value that saving would reject. Null when none is found.
+     * Hook callback for `LoadHandler`: the plugin's own page (articleNumber/next, articleNumber/preview).
      *
-     * @return string|null
+     * @return bool true when the page is ours
      */
-    private function _freeSuggestion($contextId, $publication, $template, $next)
+    public function loadHandler($hookName, $args)
     {
-        $scope = $this->getUniquenessScope($contextId);
-        $suggestion = $this->_formatTemplate($template, $next);
-        for ($tries = 0; $tries < 5000; $tries++) {
-            if (!$this->isWorkNumberTaken($contextId, $suggestion, (int) $publication->getData('submissionId'), $scope, $publication->getData('issueId'))) {
-                return $suggestion;
+        if ($args[0] === 'articleNumber') {
+            $file = $this->getPluginPath() . '/ArticleNumberHandler.inc.php';
+            require_once($file);
+            if (!defined('HANDLER_CLASS')) {
+                define('HANDLER_CLASS', 'ArticleNumberHandler');
             }
-            $following = $this->_formatTemplate($template, ++$next);
-            if ($following === $suggestion) {
-                break; // a template without a counter cannot offer another value
+            $args[2] = $file;
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Hook callback for `TemplateManager::display`: the click handler, on every back-end page.
+     *
+     * @return bool false
+     */
+    public function addAssignScript($hookName, $args)
+    {
+        $context = $this->_resolveContext();
+        if (!$context || !$this->isFeatureEnabled($context->getId())) {
+            return false;
+        }
+        $args[0]->addJavaScript('articleNumberAssign', self::ASSIGN_JS, array('inline' => true, 'contexts' => array('backend')));
+        $args[0]->addStyleSheet('articleNumberAssign', self::ASSIGN_CSS, array('inline' => true, 'contexts' => array('backend')));
+        return false;
+    }
+
+    /**
+     * The button that asks for the next number.
+     *
+     * @param object $publication
+     * @return string HTML
+     */
+    public function _assignButton($publication)
+    {
+        $request = Application::get()->getRequest();
+        $url = $request->getDispatcher()->url($request, ROUTE_PAGE, null, 'articleNumber', 'next', null, array('publicationId' => (int) $publication->getId()));
+        return '<button type="button" class="pkpButton anpAssign" data-anp-url="' . htmlspecialchars($url) . '">'
+            . htmlspecialchars(__('plugins.generic.articleNumber.assign.button')) . '</button> <span class="anpAssignMsg" aria-live="polite"></span>';
+    }
+
+    /**
+     * Whether an empty number is filled in when an article is published or scheduled.
+     * Off until the journal has chosen a way in the settings (a journal that only had
+     * the old suggestion switched on must not start numbering by itself after an update).
+     *
+     * @param int $contextId
+     * @return bool
+     */
+    public function isAutoAssign($contextId)
+    {
+        if ($this->getSetting($contextId, self::SETTING_NO_AUTO_ASSIGN)) {
+            return false;
+        }
+        $json = $this->getSetting($contextId, self::SETTING_NUMBERING);
+        return is_string($json) && $json !== '';
+    }
+
+    /**
+     * How this journal gives numbers.
+     *
+     * @param int $contextId
+     * @return array see ArticleNumberNumbering::defaults()
+     */
+    public function getNumberingConfig($contextId)
+    {
+        $json = $this->getSetting($contextId, self::SETTING_NUMBERING);
+        if (is_string($json) && $json !== '') {
+            $data = json_decode($json, true);
+            if (is_array($data)) {
+                return ArticleNumberNumbering::normalize($data);
             }
-            $suggestion = $following;
         }
-        return null;
+        // Not chosen yet: a journal that had the old suggestion switched on keeps its template.
+        if ($this->getSetting($contextId, self::SETTING_GENERATOR)) {
+            return ArticleNumberNumbering::fromLegacyTemplate((string) $this->getSetting($contextId, self::SETTING_TEMPLATE));
+        }
+        return ArticleNumberNumbering::normalize(array());
+    }
+
+    public function saveNumberingConfig($contextId, $config)
+    {
+        $this->updateSetting($contextId, self::SETTING_NUMBERING, json_encode(ArticleNumberNumbering::normalize($config)), 'string');
+    }
+
+    /** Numbers that were given while the lock is held: publication id => context id. */
+    private $pendingAssigned = array();
+
+    /**
+     * No number yet at publication, and nothing in Pages: give one by the chosen way.
+     *
+     * @return bool false
+     */
+    private function _assignOnPublish($newPublication, $submission, $contextId)
+    {
+        if (!$this->isAutoAssign($contextId)) {
+            return false;
+        }
+        $config = $this->getNumberingConfig($contextId);
+        if ($config['method'] === 'manual') {
+            return false;
+        }
+        if (trim((string) $newPublication->getData('pages')) !== '') {
+            // Pages holds the locator (a page range or an unclear value): not touched
+            $this->_noticePagesUnclear($submission, $newPublication->getData('pages'));
+            return false;
+        }
+        $service = $this->getService();
+        if ($service->wasPublishedBefore($submission->getId(), $newPublication->getId())) {
+            // Published before without a number: a number now would change how it is cited. Left to the editor.
+            $this->_noticePreviouslyPublished($submission);
+            return false;
+        }
+        $locked = $service->lock($contextId);
+        $result = $service->generate($contextId, $newPublication, $config);
+        if (empty($result['number'])) {
+            if ($locked) {
+                $service->unlock($contextId);
+            }
+            $code = isset($result['error']) ? $result['error'] : 'manual';
+            error_log('articleNumber: no number given at publication for submission #' . $submission->getId() . ' (' . $code . ')');
+            $this->_notifyText(__('plugins.generic.articleNumber.assign.notice.failed', array(
+                'submissionId' => (int) $submission->getId(),
+                'reason' => __('plugins.generic.articleNumber.assign.error.' . $code),
+            )));
+            return false;
+        }
+        $newPublication->setData(self::PROP_WORK_NUMBER, $result['number']);
+        if ($locked) {
+            $this->pendingAssigned[(int) $newPublication->getId()] = (int) $contextId;
+            register_shutdown_function(function () use ($service, $contextId) {
+                $service->unlock($contextId);
+            });
+        }
+        if (isset($result['notice']) && $result['notice'] === 'randomFiveDigits') {
+            $config['randomDigits'] = 5;
+            $this->saveNumberingConfig($contextId, $config);
+            $this->updateSetting($contextId, self::SETTING_RANDOM_UPGRADED, 1, 'int');
+        }
+        return false;
+    }
+
+    /** @var array submission id => true: the notice about an article published before was already given in this request */
+    private $previousNoticeGiven = array();
+
+    /**
+     * The article was published before without a number: none is given automatically
+     * (its citation would change); the editor is told how to add one.
+     */
+    private function _noticePreviouslyPublished($submission)
+    {
+        $sid = (int) $submission->getId();
+        if (isset($this->previousNoticeGiven[$sid])) {
+            return;
+        }
+        $this->previousNoticeGiven[$sid] = true;
+        error_log('articleNumber: no number given at publication for submission #' . $sid . ': it was published before without one');
+        $this->_notifyText(__('plugins.generic.articleNumber.assign.notice.previouslyPublished', array('submissionId' => $sid)));
+    }
+
+    /** @var array submission id => true: the unclear-Pages notice was already given in this request */
+    private $pagesNoticeGiven = array();
+
+    /**
+     * Pages holds something that is neither a number nor a page range: no number can be
+     * given from it, so the person who is publishing is told why and what to do.
+     * A real page range is not an error and gets no notice.
+     */
+    private function _noticePagesUnclear($submission, $pages)
+    {
+        $this->getService(); // makes sure the service class is loaded
+        $sid = (int) $submission->getId();
+        if (isset($this->pagesNoticeGiven[$sid]) || ArticleNumberService::classifyPages($pages) !== 'manual') {
+            return;
+        }
+        $this->pagesNoticeGiven[$sid] = true;
+        error_log('articleNumber: no number given at publication for submission #' . $sid . ': Pages value is unclear');
+        $this->_notifyText(__('plugins.generic.articleNumber.assign.notice.pagesUnclear', array(
+            'submissionId' => $sid,
+            'value' => htmlspecialchars(trim((string) $pages)),
+        )));
+    }
+
+    /** A notice for the person who is publishing (shown on the next page they open). */
+    private function _notifyText($text)
+    {
+        try {
+            $request = Application::get()->getRequest();
+            $user = $request ? $request->getUser() : null;
+            if (!$user) {
+                return;
+            }
+            import('classes.notification.NotificationManager');
+            $notificationManager = new \NotificationManager();
+            $notificationManager->createTrivialNotification($user->getId(), NOTIFICATION_TYPE_WARNING, array('contents' => $text));
+        } catch (\Throwable $e) {
+            error_log('articleNumber: could not create a notice: ' . $e->getMessage());
+        }
     }
 
     /**
-     * Compute the next sequential number within a journal+issue scope:
-     * (highest integer found in any workNumber in that issue) + 1.
-     *
-     * @param int    $issueId
-     * @param string $template (unused for extraction; we read the max integer)
-     * @return int
+     * Do the numbering choices in the open settings window differ from what is saved?
+     * The old-article list is made from the saved choice, so it must not be shown or
+     * applied while the window says something else. False when the window sent nothing.
      */
-    private function _nextNumberForIssue($issueId, $template)
+    private function _numberingNotSaved($request, $saved)
     {
-        $pubIds = $this->_issuePublicationIds($issueId);
-        if (empty($pubIds)) {
-            return 1;
+        if ($request->getUserVar('numberingMethod') === null) {
+            return false;
         }
-        $dao = DAORegistry::getDAO('PublicationDAO');
-        $in = implode(',', array_map('intval', $pubIds));
-        $max = 0;
-        foreach ($dao->retrieve(
-            "SELECT setting_value FROM publication_settings WHERE setting_name = '" . self::PROP_WORK_NUMBER . "' AND publication_id IN ($in)"
-        ) as $row) {
-            $n = $this->_extractTrailingInt($row->setting_value);
-            if ($n !== null && $n > $max) {
-                $max = $n;
+        $in = array();
+        foreach (array('numberingMethod', 'numberPrefix', 'numberYearWidth', 'numberContWidth', 'numberContStart', 'numberRandomDigits', 'numberCustomFormat', 'numberCustomWidth', 'numberCustomReset') as $field) {
+            $value = $request->getUserVar($field);
+            if ($value !== null) {
+                $in[$field] = $value;
             }
         }
-        return $max + 1;
-    }
-
-    /**
-     * All publication ids assigned to a given issue (issueId is a publication
-     * setting in OJS 3.3).
-     *
-     * @param int $issueId
-     * @return int[]
-     */
-    private function _issuePublicationIds($issueId)
-    {
-        $dao = DAORegistry::getDAO('PublicationDAO');
-        $ids = array();
-        foreach ($dao->retrieve(
-            'SELECT publication_id FROM publication_settings WHERE setting_name = ? AND setting_value = ? AND locale = ?',
-            array('issueId', (string) $issueId, '')
-        ) as $row) {
-            $ids[] = (int) $row->publication_id;
-        }
-        return $ids;
-    }
-
-    /**
-     * Extract the last run of digits from a value, as an int (e.g. e0001 -> 1).
-     *
-     * @param string $value
-     * @return int|null
-     */
-    private function _extractTrailingInt($value)
-    {
-        if (preg_match('/(\d+)(?!.*\d)/', (string) $value, $m)) {
-            return (int) $m[1];
-        }
-        return null;
-    }
-
-    /**
-     * Render a generator template into a free-string value.
-     * Supports a single counter token: `{:0Nd}` (zero-padded width N), `{:d}` or
-     * `{n}` (plain). All other characters are literal.
-     *
-     * @param string $template
-     * @param int    $n
-     * @return string
-     */
-    private function _formatTemplate($template, $n)
-    {
-        $out = preg_replace_callback('/\{:0(\d+)d\}/', function ($mm) use ($n) {
-            return str_pad((string) $n, (int) $mm[1], '0', STR_PAD_LEFT);
-        }, $template);
-        $out = str_replace(array('{:d}', '{n}'), (string) $n, $out);
-        return $out;
+        return ArticleNumberNumbering::fromInput($in) != ArticleNumberNumbering::normalize($saved);
     }
 
     /** @var array publication id => number derived at publication, awaiting the saved-check */
@@ -658,6 +830,10 @@ class ArticleNumberPlugin extends GenericPlugin
             }
             unset($this->pendingDerived[$id]);
         }
+        if (isset($this->pendingAssigned[$id])) {
+            $this->getService()->unlock($this->pendingAssigned[$id]); // the number is saved
+            unset($this->pendingAssigned[$id]);
+        }
         return false;
     }
 
@@ -679,7 +855,7 @@ class ArticleNumberPlugin extends GenericPlugin
             return false;
         }
         $contextId = (int) $submission->getData('contextId');
-        if (!$this->isFeatureEnabled($contextId) || $this->getSetting($contextId, self::SETTING_NO_DERIVE_ON_PUBLISH)) {
+        if (!$this->isFeatureEnabled($contextId)) {
             return false;
         }
         $existing = $newPublication->getData(self::PROP_WORK_NUMBER);
@@ -687,20 +863,25 @@ class ArticleNumberPlugin extends GenericPlugin
             return false; // never overwrite a number that is already there
         }
         $service = $this->getService();
-        $derived = $service->deriveOnPublish($contextId, (int) $submission->getId(), $newPublication->getData('pages'), $newPublication->getData('issueId'));
-        if ($derived === null) {
-            return false;
+        if (!$this->getSetting($contextId, self::SETTING_NO_DERIVE_ON_PUBLISH)) {
+            // First: a number that sits in Pages (what an editor would have typed here).
+            $derived = $service->deriveOnPublish($contextId, (int) $submission->getId(), $newPublication->getData('pages'), $newPublication->getData('issueId'));
+            if ($derived !== null) {
+                if ($derived['duplicateOf']) {
+                    // Another article has this number: leave the field empty and say so.
+                    $otherId = $service->submissionIdOf($derived['duplicateOf']);
+                    error_log('articleNumber: no number written at publication for submission #' . $submission->getId() . ': "' . $derived['value'] . '" is already used by submission #' . $otherId);
+                    $this->_notifyDuplicate((int) $submission->getId(), $derived['value'], $otherId);
+                    return false;
+                }
+                $newPublication->setData(self::PROP_WORK_NUMBER, $derived['value']);
+                $this->pendingDerived[(int) $newPublication->getId()] = $derived['value'];
+                return false;
+            }
+            $this->_noticePagesUnclear($submission, $newPublication->getData('pages'));
         }
-        if ($derived['duplicateOf']) {
-            // Another article has this number: leave the field empty and say so.
-            $otherId = $service->submissionIdOf($derived['duplicateOf']);
-            error_log('articleNumber: no number written at publication for submission #' . $submission->getId() . ': "' . $derived['value'] . '" is already used by submission #' . $otherId);
-            $this->_notifyDuplicate((int) $submission->getId(), $derived['value'], $otherId);
-            return false;
-        }
-        $newPublication->setData(self::PROP_WORK_NUMBER, $derived['value']);
-        $this->pendingDerived[(int) $newPublication->getId()] = $derived['value'];
-        return false;
+        // Then the journal's chosen way (nothing in Pages, so nothing is in the way).
+        return $this->_assignOnPublish($newPublication, $submission, $contextId);
     }
 
     /**
@@ -937,17 +1118,20 @@ class ArticleNumberPlugin extends GenericPlugin
         // Prefill: submitted form value first (survives validation errors), then
         // the publication's stored value.
         $value = $smarty->getTemplateVars(self::PROP_WORK_NUMBER);
-        if ($value === null || $value === '') {
-            $publicationId = $smarty->getTemplateVars('publicationId');
-            if ($publicationId) {
-                $publication = \Services::get('publication')->get((int) $publicationId);
-                if ($publication) {
-                    $value = $publication->getData(self::PROP_WORK_NUMBER);
-                }
-            }
+        $publicationId = $smarty->getTemplateVars('publicationId');
+        $publication = $publicationId ? \Services::get('publication')->get((int) $publicationId) : null;
+        if (($value === null || $value === '') && $publication) {
+            $value = $publication->getData(self::PROP_WORK_NUMBER);
+        }
+        // The "Assign number" button, when the journal gives numbers by a chosen way.
+        $assignUrl = '';
+        if (($value === null || $value === '') && $publication && $this->getNumberingConfig($context->getId())['method'] !== 'manual') {
+            $request = Application::get()->getRequest();
+            $assignUrl = $request->getDispatcher()->url($request, ROUTE_PAGE, null, 'articleNumber', 'next', null, array('publicationId' => (int) $publication->getId()));
         }
 
         $smarty->assign('articleNumberQsValue', ($value === null) ? '' : $value);
+        $smarty->assign('articleNumberQsAssignUrl', $assignUrl);
         $output .= $smarty->fetch($this->getTemplateResource('quickSubmitField.tpl'));
 
         return false;
@@ -1597,6 +1781,11 @@ class ArticleNumberPlugin extends GenericPlugin
      */
     private function _uniquenessErrorMessage($contextId)
     {
+        if ($this->getNumberingConfig($contextId)['method'] !== 'manual') {
+            // The journal gives numbers by a chosen way: the usual cause is that another
+            // editor was given this number a moment ago, and the cure is to ask again.
+            return __('plugins.generic.articleNumber.uniqueness.taken');
+        }
         return ($this->getUniquenessScope($contextId) === 'issue')
             ? __('plugins.generic.articleNumber.uniqueness.error.issue')
             : __('plugins.generic.articleNumber.uniqueness.error');
@@ -1788,6 +1977,8 @@ class ArticleNumberPlugin extends GenericPlugin
             case 'migrateScan':
             case 'migrateApply':
             case 'migrateRollback':
+            case 'migrateOldList':
+            case 'migrateOldApply':
                 return $this->handleMigrationVerb($verb, $request);
         }
         return parent::manage($args, $request);
@@ -1834,7 +2025,7 @@ class ArticleNumberPlugin extends GenericPlugin
         header('Cache-Control: no-store');
         $out = fopen('php://output', 'w');
         fwrite($out, "\xEF\xBB\xBF");
-        fputcsv($out, array('result', 'publication_id', 'submission_id', 'submission_status', 'issue', 'title', 'pages', 'article_number', 'duplicate', 'note'));
+        fputcsv($out, array('Result', 'Version ID', 'Article ID', 'Status', 'Issue', 'Title', 'Pages', 'Article Number', 'Same number as another article', 'Note'));
         foreach ($records as $r) {
             fputcsv($out, array(
                 isset($resultNames[$r['result']]) ? $resultNames[$r['result']] : $r['result'],
@@ -1895,9 +2086,25 @@ class ArticleNumberPlugin extends GenericPlugin
     }
 
     /**
-     * In-panel migration: Scan (read-only), Apply (writes), Rollback (surgical).
-     * All three delegate the actual work to ArticleNumberService::processJournal
-     * (the same engine the CLI tool uses) and only ever touch THIS journal.
+     * The settings window shows at most ArticleNumberService::SAMPLE_LIMIT example
+     * lines per list; the command line prints every line.
+     *
+     * @param array $samples
+     * @return array
+     */
+    private function _panelSamples($samples)
+    {
+        foreach ($samples as $key => $lines) {
+            $samples[$key] = array_slice($lines, 0, ArticleNumberService::SAMPLE_LIMIT);
+        }
+        return $samples;
+    }
+
+    /**
+     * In-panel migration: Scan (read-only), Apply (writes), Rollback (surgical), and
+     * the list / numbering of older articles that have no number at all. Everything
+     * delegates to ArticleNumberService (the engine the command-line tool uses) and
+     * only ever touches THIS journal.
      *
      * Apply is doubly guarded server-side regardless of the client:
      *   - CSRF token must be valid;
@@ -1905,6 +2112,9 @@ class ArticleNumberPlugin extends GenericPlugin
      *     live re-scan (so a save between Scan and Apply forces a re-Scan rather
      *     than applying stale results);
      *   - the live candidate count must be below the per-journal threshold.
+     *
+     * Plain numbers ("7") are written only when the person approved them one by one;
+     * older articles without a number only after the list was shown and confirmed.
      *
      * @return JSONMessage
      */
@@ -1919,6 +2129,11 @@ class ArticleNumberPlugin extends GenericPlugin
         $cid = $context->getId();
         $service = $this->getService();
         $threshold = $this->getMigrationThreshold($cid);
+        $verbUrl = function ($v) use ($request) {
+            return $request->getRouter()->url($request, null, null, 'manage', null, array(
+                'verb' => $v, 'plugin' => $this->getName(), 'category' => 'generic',
+            ));
+        };
 
         if ($verb === 'migrateCsv') {
             $res = $service->processJournal($cid, 'dry-run');
@@ -1929,6 +2144,7 @@ class ArticleNumberPlugin extends GenericPlugin
         if ($verb === 'migrateScan') {
             $res = $service->processJournal($cid, 'dry-run');
             $candidateCount = (int) $res['counts']['derive'];
+            $plainCount = (int) $res['counts']['plain'];
             // Every value that needs a manual check is listed in full (never capped).
             $manualRows = array();
             foreach ($res['records'] as $rec) {
@@ -1940,26 +2156,34 @@ class ArticleNumberPlugin extends GenericPlugin
                         'pages' => $rec['pages'],
                         'reason' => $rec['reason'],
                         'other' => $rec['duplicateOf'],
+                        'plain' => !empty($rec['plain']),
                     );
                 }
             }
-            // The settings window shows at most SAMPLE_LIMIT example lines per list.
-            $panelSamples = $res['samples'];
-            foreach ($panelSamples as $k => $lines) {
-                $panelSamples[$k] = array_slice($lines, 0, ArticleNumberService::SAMPLE_LIMIT);
+            // Carry on from the numbering the journal already has (only a suggestion).
+            $config = $this->getNumberingConfig($cid);
+            $continuation = $service->suggestContinuation($cid, $config['method']);
+            if ($continuation && $config['method'] !== 'manual') {
+                $now = $service->examples($cid, $config);
+                if (isset($now[$config['method']]) && $now[$config['method']] === $continuation['next']) {
+                    $continuation = null; // the chosen way already carries on from there
+                }
             }
             return new JSONMessage(true, json_encode(array(
                 'mode' => 'scan',
                 'counts' => $res['counts'],
                 'stats' => $res['stats'],
                 'manual' => $manualRows,
-                'csvUrl' => $request->getRouter()->url($request, null, null, 'manage', null, array(
-                    'verb' => 'migrateCsv', 'plugin' => $this->getName(), 'category' => 'generic',
-                )),
-                'samples' => $panelSamples,
+                'plainCount' => $plainCount,
+                'oldCount' => count($res['old']),
+                'method' => $config['method'],
+                'continuation' => $continuation,
+                'csvUrl' => $verbUrl('migrateCsv'),
+                'oldListUrl' => $verbUrl('migrateOldList'),
+                'samples' => $this->_panelSamples($res['samples']),
                 'candidateCount' => $candidateCount,
                 'threshold' => $threshold,
-                'applyAllowed' => ($candidateCount > 0 && $candidateCount < $threshold),
+                'applyAllowed' => ($candidateCount + $plainCount > 0 && $candidateCount < $threshold),
                 'signature' => $res['signature'],
                 'cliCommand' => 'php plugins/generic/articleNumber/tools/migrateArticleNumbers.php apply ' . $context->getPath(),
             )));
@@ -1973,7 +2197,65 @@ class ArticleNumberPlugin extends GenericPlugin
             return new JSONMessage(true, json_encode(array(
                 'mode' => 'rollback',
                 'removedCount' => (int) $res['counts']['changed'],
-                'samples' => $res['samples'],
+                'samples' => $this->_panelSamples($res['samples']),
+            )));
+        }
+
+        if ($verb === 'migrateOldList') {
+            $config = $this->getNumberingConfig($cid);
+            $res = $service->processJournal($cid, 'dry-run');
+            if ($this->_numberingNotSaved($request, $config)) {
+                return new JSONMessage(true, json_encode(array('mode' => 'oldList', 'error' => 'unsaved')));
+            }
+            if ($config['method'] === 'manual') {
+                return new JSONMessage(true, json_encode(array('mode' => 'oldList', 'error' => 'manual')));
+            }
+            $plan = $service->planOldNumbers($cid, $res['old'], $config);
+            $rows = array();
+            foreach ($plan['rows'] as $row) {
+                $rows[] = array(
+                    'id' => $row['pubId'],
+                    'date' => $row['date'],
+                    'issue' => $row['issue'],
+                    'title' => $row['title'],
+                    'number' => $row['number'],
+                    'error' => isset($row['error']) ? $row['error'] : '',
+                );
+            }
+            return new JSONMessage(true, json_encode(array(
+                'mode' => 'oldList',
+                'rows' => $rows,
+                'random' => $config['method'] === 'random',
+                'signature' => $plan['signature'],
+                'applyUrl' => $verbUrl('migrateOldApply'),
+            )));
+        }
+
+        if ($verb === 'migrateOldApply') {
+            if (!$request->checkCSRF()) {
+                return new JSONMessage(false, __('form.csrfInvalid'));
+            }
+            $config = $this->getNumberingConfig($cid);
+            if ($this->_numberingNotSaved($request, $config)) {
+                return new JSONMessage(true, json_encode(array('mode' => 'oldApply', 'error' => 'unsaved')));
+            }
+            if ($config['method'] === 'manual') {
+                return new JSONMessage(true, json_encode(array('mode' => 'oldApply', 'error' => 'manual')));
+            }
+            $res = $service->processJournal($cid, 'dry-run');
+            $out = $service->applyOldNumbers($cid, $res['old'], $config, (string) $request->getUserVar('signature'));
+            if (isset($out['error'])) {
+                return new JSONMessage(true, json_encode(array('mode' => 'oldApply', 'error' => $out['error'])));
+            }
+            $samples = array();
+            foreach (array_slice($out['rows'], 0, ArticleNumberService::SAMPLE_LIMIT) as $row) {
+                $samples[] = array('id' => $row['pubId'], 'value' => $row['number']);
+            }
+            return new JSONMessage(true, json_encode(array(
+                'mode' => 'oldApply',
+                'written' => $out['written'],
+                'skipped' => $out['skipped'],
+                'samples' => $samples,
             )));
         }
 
@@ -1982,28 +2264,31 @@ class ArticleNumberPlugin extends GenericPlugin
             return new JSONMessage(false, __('form.csrfInvalid'));
         }
         $clientSig = (string) $request->getUserVar('signature');
+        $plainIds = array_values(array_filter(array_map('intval', explode(',', (string) $request->getUserVar('plainIds')))));
         $live = $service->processJournal($cid, 'dry-run'); // fresh, live re-scan
         $liveCount = (int) $live['counts']['derive'];
+        $planned = $liveCount + count($plainIds);
 
-        if ($clientSig === '' || $clientSig !== $live['signature']) {
+        if ($liveCount > 0 && ($clientSig === '' || $clientSig !== $live['signature'])) {
             return new JSONMessage(true, json_encode(array('mode' => 'apply', 'error' => 'stale', 'liveCount' => $liveCount)));
         }
-        if ($liveCount === 0) {
+        if ($planned === 0) {
             return new JSONMessage(true, json_encode(array('mode' => 'apply', 'error' => 'nothing', 'liveCount' => 0)));
         }
         if ($liveCount >= $threshold) {
             return new JSONMessage(true, json_encode(array('mode' => 'apply', 'error' => 'locked', 'liveCount' => $liveCount, 'threshold' => $threshold)));
         }
 
-        $res = $service->processJournal($cid, 'apply');
+        $res = $service->processJournal($cid, 'apply', array('plainIds' => $plainIds));
         if (!empty($res['aborted'])) {
             return new JSONMessage(true, json_encode(array('mode' => 'apply', 'error' => 'aborted', 'abortPubId' => $res['abortPubId'])));
         }
         return new JSONMessage(true, json_encode(array(
             'mode' => 'apply',
             'appliedCount' => (int) $res['counts']['changed'],
+            'plainApplied' => (int) $res['counts']['plainApplied'],
             'duplicateCount' => (int) $res['counts']['duplicate'],
-            'samples' => $res['samples'],
+            'samples' => $this->_panelSamples($res['samples']),
         )));
     }
 }

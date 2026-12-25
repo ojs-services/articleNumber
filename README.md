@@ -2,6 +2,15 @@
 
 [Türkçe](README_TR.md)
 
+## Download
+
+Get the package from the [Releases](https://github.com/ojs-services/articleNumber/releases) page, not from *Code > Download ZIP* (that is the source code, not the install package):
+
+- OJS 3.3: `articleNumber-ojs3.3-<version>.tar.gz`
+- OJS 3.4 and 3.5: `articleNumber-ojs3.4-3.5-<version>.tar.gz`
+
+Install it in OJS under *Website > Plugins > Upload A New Plugin*.
+
 A generic OJS **3.3** plugin that manages a digital-first **Article Number**
 (*elocation-id*) as metadata **separate from the page-range field** — the way
 digital-first journals actually identify articles (e.g. *PLoS ONE 15(4):
@@ -21,9 +30,7 @@ scope. OJS 3.4 and 3.5 have their own package (2.x).
 
 - **Data name = `workNumber`.** The value is stored under PKP's internal core
   property name `workNumber` in `publication_settings` (versioned,
-  per-publication). The user-visible label is **"Article Number"**. This
-  alignment means that if OJS core ever ships the property natively, hand-off is
-  zero-migration.
+  per-publication). The user-visible label is **"Article Number"**.
 - **Read-only core.** The plugin only ever writes its own `workNumber`. It never
   modifies `pages` or any other core field.
 - **Per-journal opt-in.** The feature is OFF by default; each journal enables it
@@ -37,7 +44,7 @@ scope. OJS 3.4 and 3.5 have their own package (2.x).
 
 | Area | Behaviour |
 |---|---|
-| Editor UI | "Article Number" field on the publication issue-entry form (after *Pages*), with usage guidance; published-coordinate changes are blocked. |
+| Editor UI | "Article Number" field on the publication issue-entry form (after *Pages*), with usage guidance; the number of a published article cannot be changed. |
 | Quick Submit | The same field is available in the Quick Submit import form. |
 | Uniqueness | The same Article Number cannot be assigned to two articles in one journal; on an unpublished article this is blocked at save, and the plugin itself never writes a used number (at publication or in the migration). Scope is a per-journal setting (journal-wide by default; per-issue optional). |
 | Reader page | Shows "Article Number: X" on the article landing page (theme-independent); can be hidden per journal when the theme renders it itself. |
@@ -46,17 +53,14 @@ scope. OJS 3.4 and 3.5 have their own package (2.x).
 | JATS | Replaces `<fpage>/<lpage>` with `<elocation-id>` (JATS4R-safe). |
 | Citation | Style-aware mapping across the bundled CSL styles (e.g. APA "Article e298"); see *Known behavior & limitations*. |
 | Migration | Back-fill `workNumber` from page-embedded numbers — from the settings panel (this journal) or the CLI tool (any/all journals). Derive only; `pages` is never written. |
-| Generator | Optional, per-journal, default-off: suggests the next sequential number that is not in use. |
+| Numbering | Choose how numbers are given: by hand (default), year and sequence, continuous sequence, OJS submission number, random or your own format. An *Assign number* button sits next to the field. |
 | Languages | English, Turkish, Spanish. In any other interface language the plugin's texts appear in English. |
 
 ## Status
 
 Feature-complete and verified on OJS 3.3. The plugin has passed an independent
 pre-release security and compatibility review (no Critical/High findings; PHP
-7.4 / 8.1 clean; zero core-file changes; no export-plugin forks). See
-[docs/QA-MATRIX.md](docs/QA-MATRIX.md) for the test matrix and
-[docs/TECHNICAL-NARRATIVE.md](docs/TECHNICAL-NARRATIVE.md) for the design
-rationale.
+7.4 / 8.1 clean; zero core-file changes; no export-plugin forks).
 
 ## Migration
 
@@ -100,8 +104,7 @@ web-request timeout. **Scan** and **Undo** in the panel are never threshold-limi
 
 - **Enable the Article Number field** — master per-journal switch (default off).
 - **Show the Article Number in the article details block** — on by default,
-  except when the active theme displays the Article Number itself (Atlas, Nivo,
-  Axis, JournalPlus, or a theme that declares it): then it starts off, so the
+  except when the active theme displays the Article Number itself: then it starts off, so the
   number isn't shown twice, and the settings window says so. Turn it on or off
   yourself and your choice is kept. Affects only the plugin's on-page item, not
   export or citation.
@@ -110,20 +113,19 @@ web-request timeout. **Scan** and **Undo** in the panel are never threshold-limi
   Article Number to be unique across the whole journal, matching the
   continuous-publishing / PLoS model; *per-issue* only enforces uniqueness within
   the same issue, for journals that still number within volumes/issues.
-- **Article Number Generator** (optional, default off) — suggests the next
-  sequential number for new, unpublished articles.
-- **Template** — pattern for the suggestion: `{:04d}` is a zero-padded counter
-  (`e{:04d}` → e0001), `{n}` a plain counter. The suggestion never constrains the
-  field — the editor can type any value (e.g. `P2.16`).
+- **How should article numbers be given?** — one question. *By hand* (default): editors type every number, as before. *Year and sequence* (`e2601`, `e2602`, …; the sequence starts again each year; 2 or 3 digits). *Continuous sequence* (`e1`, `e2`, … or `e0001`; optional start number). *OJS submission number* (`e1234`). *Random* (`e4827`; 4 digits, 5 when the free 4-digit numbers run low, and the manager is told). *My own format*, under *Advanced*: build it from year, volume, issue and a counter by clicking the parts; the counter can start again each issue, each year or never. The letter before the digits (`e`) can be changed or left empty. Every way shows its next number, worked out from your journal's own numbers. Only one rule is fixed: a number already in use is not given again; the order is up to you.
+- **Assign number** — when a way other than *By hand* is chosen, an unpublished article whose number is empty gets an *Assign number* button next to the *Article Number* field. The number goes into the field, the editor can change it, and *Save* keeps it. If the number is still empty when the article is published or scheduled, a number typed in *Pages* is used first (as before), a real page range means no number, and otherwise the chosen way gives one. This last step can be switched off. A published number never changes, and a new version keeps the number.
+- **Carry on your own numbering** — *Scan* in the migration area looks at the numbers you already have and, when they follow one pattern, offers to carry on from the last one (a suggestion only; nothing changes until you save).
+- **Numbers for older articles** — in the migration area, plain numbers such as “7” are copied only after you tick them (one by one or all together; nothing is ticked at first), and published articles that have neither a number nor *Pages* can be numbered in a separate, closed section: you see the list first (oldest first, each with its own publication year), then confirm, and *Undo* removes them again. Their citations change and a Crossref DOI record, if there is one, must be submitted again; the plugin does not send it.
 
 ## Usage
 
 1. On an article's **Publication → Issue** tab, enter the Article Number in the
-   field below *Pages*. Leave *Pages* empty — when an article number is set it
-   becomes the authoritative coordinate. If both are filled, Crossref, JATS and
+   field below *Pages*. Leave *Pages* empty: when an article number is set it
+   is what shows where the article is. If both are filled, Crossref, JATS and
    Google Scholar use the Article Number; DOAJ, PubMed and other exports use Pages.
 2. Once an article is **published**, its Article Number is locked (changing a
-   deposited coordinate would break citation/indexing matches). Use the migration
+   number that was already deposited would break citation/indexing matches). Use the migration
    tool to back-fill published articles instead.
 
 ## Theme integration
@@ -153,10 +155,8 @@ See [docs/THEME-INTEGRATION.md](docs/THEME-INTEGRATION.md) for the full guide.
    or a FullTextCreator) to be installed. The hook is canonical
    (`OAIMetadataFormat_JATS::findJats`); with no producer there is no JATS to
    amend.
-4. **The generator does not pre-fill** the next number — it **suggests** it in
-   the field's help text, because OJS re-syncs the field's reactive value from
-   the publication. The suggestion remains a free string.
-5. **Published-coordinate immutability:** the form prevents changing or adding a
+4. **The number is written into the field only when you click *Assign number*** (or when the article is published with an empty number): OJS keeps the field's own value in sync with the publication, so the plugin never fills it behind your back.
+5. **A published number does not change:** the form prevents changing or adding a
    published article's Article Number. To move legacy published content into the
    correct field (only when `pages` genuinely holds a stand-in number), use the
    migration tool, not the form. The tool changes neither the value nor `pages`,
@@ -165,7 +165,7 @@ See [docs/THEME-INTEGRATION.md](docs/THEME-INTEGRATION.md) for the full guide.
    genuine page ranges (e.g. `245-260`) are never auto-candidates; rollback
    removes only the values the tool itself derived.
 7. **"Show the Article Number in the article details block"** setting: journals
-   whose theme already renders the Article Number (Nivo/Atlas/Axis) can turn
+   whose theme already renders the Article Number can turn
    this off to prevent a duplicate display (otherwise the number is shown
    twice). It affects only the plugin's own on-page card — **not** export, citation, or the Google Scholar fix.
 8. **ABNT, Harvard and IEEE label the Article Number "p." (page)** — e.g.

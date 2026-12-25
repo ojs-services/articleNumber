@@ -46,12 +46,14 @@ class ArticleNumberSettingsForm extends Form
         $this->setData('showArticleNumberInToc', !$hideToc);
         // Derive from Pages at publication: on unless the inverted flag is set.
         $this->setData('deriveNumberOnPublish', !$this->plugin->getSetting($this->contextId, ArticleNumberPlugin::SETTING_NO_DERIVE_ON_PUBLISH));
-        $this->setData('workNumberGeneratorEnabled', (bool) $this->plugin->getSetting(
-            $this->contextId, ArticleNumberPlugin::SETTING_GENERATOR
-        ));
-        $template = $this->plugin->getSetting($this->contextId, ArticleNumberPlugin::SETTING_TEMPLATE);
-        $this->setData('workNumberTemplate', ($template === null || $template === '')
-            ? ArticleNumberPlugin::DEFAULT_TEMPLATE : $template);
+        // How numbers are given: the question at the top of the window, with an example
+        // from this journal's own numbers beside each way.
+        $numbering = $this->plugin->getNumberingConfig($this->contextId);
+        $this->setData('numbering', $numbering);
+        $this->setData('numberingExamples', $this->plugin->getService()->examples($this->contextId, $numbering));
+        // ticked unless this journal turned it off itself: a journal that has not chosen a way yet sees it ticked, as the intro text says
+        $this->setData('autoAssignOnPublish', !$this->plugin->getSetting($this->contextId, ArticleNumberPlugin::SETTING_NO_AUTO_ASSIGN));
+        $this->setData('randomUpgraded', (bool) $this->plugin->getSetting($this->contextId, ArticleNumberPlugin::SETTING_RANDOM_UPGRADED));
         // Uniqueness scope defaults to whole-journal.
         $this->setData('workNumberUniquenessScope', $this->plugin->getUniquenessScope($this->contextId));
         // In-panel migration candidate-count cap (overridable; default 2000).
@@ -61,7 +63,7 @@ class ArticleNumberSettingsForm extends Form
 
     public function readInputData()
     {
-        $this->readUserVars(array('enableWorkNumber', 'showArticleNumberInDetails', 'showArticleNumberInToc', 'deriveNumberOnPublish', 'workNumberUniquenessScope', 'workNumberGeneratorEnabled', 'workNumberTemplate', 'workNumberMigrationThreshold'));
+        $this->readUserVars(array('enableWorkNumber', 'showArticleNumberInDetails', 'showArticleNumberInToc', 'deriveNumberOnPublish', 'workNumberUniquenessScope', 'workNumberMigrationThreshold', 'numberingMethod', 'numberPrefix', 'numberYearWidth', 'numberContWidth', 'numberContStart', 'numberRandomDigits', 'numberCustomFormat', 'numberCustomWidth', 'numberCustomReset', 'autoAssignOnPublish'));
 
         // Constrain scope to the allowed set; default to journal-wide.
         $scope = $this->getData('workNumberUniquenessScope');
@@ -71,12 +73,6 @@ class ArticleNumberSettingsForm extends Form
         $threshold = (int) $this->getData('workNumberMigrationThreshold');
         $this->setData('workNumberMigrationThreshold', $threshold > 0 ? $threshold : ArticleNumberPlugin::DEFAULT_MIGRATION_THRESHOLD);
 
-        // Keep the template a sane, non-empty free-string pattern.
-        $template = trim((string) $this->getData('workNumberTemplate'));
-        if ($template === '') {
-            $template = ArticleNumberPlugin::DEFAULT_TEMPLATE;
-        }
-        $this->setData('workNumberTemplate', $template);
         parent::readInputData();
     }
 
@@ -84,6 +80,8 @@ class ArticleNumberSettingsForm extends Form
     {
         $templateMgr = TemplateManager::getManager($request);
         $templateMgr->assign('pluginName', $this->plugin->getName());
+        // The settings window is built through the plugin list's own route, so the page the examples come from gets its address here.
+        $templateMgr->assign('anpPreviewUrl', $request->getDispatcher()->url($request, ROUTE_PAGE, null, 'articleNumber', 'preview'));
         return parent::fetch($request, $template, $display);
     }
 
@@ -135,18 +133,20 @@ class ArticleNumberSettingsForm extends Form
             (int) $this->getData('workNumberMigrationThreshold'),
             'int'
         );
-        $this->plugin->updateSetting(
-            $this->contextId,
-            ArticleNumberPlugin::SETTING_GENERATOR,
-            (bool) $this->getData('workNumberGeneratorEnabled'),
-            'bool'
-        );
-        $this->plugin->updateSetting(
-            $this->contextId,
-            ArticleNumberPlugin::SETTING_TEMPLATE,
-            (string) $this->getData('workNumberTemplate'),
-            'string'
-        );
+        // How numbers are given (kept as one value; the old suggestion settings are left as they were).
+        $this->plugin->saveNumberingConfig($this->contextId, ArticleNumberNumbering::fromInput(array(
+            'numberingMethod' => $this->getData('numberingMethod'),
+            'numberPrefix' => $this->getData('numberPrefix'),
+            'numberYearWidth' => $this->getData('numberYearWidth'),
+            'numberContWidth' => $this->getData('numberContWidth'),
+            'numberContStart' => $this->getData('numberContStart'),
+            'numberRandomDigits' => $this->getData('numberRandomDigits'),
+            'numberCustomFormat' => $this->getData('numberCustomFormat'),
+            'numberCustomWidth' => $this->getData('numberCustomWidth'),
+            'numberCustomReset' => $this->getData('numberCustomReset'),
+        )));
+        $this->plugin->updateSetting($this->contextId, ArticleNumberPlugin::SETTING_NO_AUTO_ASSIGN, $this->getData('autoAssignOnPublish') ? 0 : 1, 'int');
+        $this->plugin->updateSetting($this->contextId, ArticleNumberPlugin::SETTING_RANDOM_UPGRADED, 0, 'int');
         parent::execute(...$functionArgs);
     }
 }
